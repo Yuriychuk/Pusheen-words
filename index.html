@@ -328,7 +328,7 @@
       background: #F4F9FF;
       border: 2.5px solid var(--cons-border);
       border-radius: 16px;
-      padding: 10px 12px;
+      padding: 10px 10px;
       margin-bottom: 12px;
     }
 
@@ -351,19 +351,20 @@
     }
 
     .rule-toggle {
-      display: flex;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
     }
 
     .rule-opt {
-      flex: 1;
-      padding: 7px 6px;
+      padding: 7px 4px;
       border-radius: 11px;
       border: 2px solid var(--pusheen-dark);
       background: #FFF;
       font-family: inherit;
       font-size: 11px;
       font-weight: 900;
+      line-height: 1.2;
       color: var(--pusheen-dark);
       cursor: pointer;
       text-align: center;
@@ -386,10 +387,10 @@
     }
 
     .btn-dice {
-      width: 50px;
+      width: 52px;
       flex-shrink: 0;
       padding: 0;
-      font-size: 20px;
+      font-size: 21px;
       background: var(--vowel-bg);
     }
 
@@ -789,22 +790,25 @@
     <!-- Dictionary Mode Selector -->
     <div class="dict-box">
       <div class="dict-header">
-        <span>📚 Правила слів:</span>
-        <span class="dict-status" id="dictStatusBadge">Завантаження словника...</span>
+        <span>📚 Словник і правила:</span>
+        <span class="dict-status" id="dictStatusBadge">Завантаження...</span>
       </div>
       <div class="rule-toggle">
-        <button type="button" class="rule-opt active" id="btnRuleDict">
-          📖 Тільки зі словника (іменники)
+        <button type="button" class="rule-opt active" id="btnRuleKids">
+          🐱 Дитячий<br>(8+ років)
+        </button>
+        <button type="button" class="rule-opt" id="btnRuleFull">
+          📖 Повний<br>(ВЕСУМ)
         </button>
         <button type="button" class="rule-opt" id="btnRuleAny">
-          ✍️ Будь-які слова
+          ✍️ Будь-які<br>слова
         </button>
       </div>
     </div>
 
     <div id="wordFormBlock">
       <label class="field-label" for="secretWordInput" id="secretWordLabel">
-        Загадай слово для суперника (іменник, однина):
+        Загадай просте слово (іменник, однина):
       </label>
       <div class="word-input-row">
         <input
@@ -916,20 +920,19 @@
 
 <script>
   // =========================================================================
-  // СЛОВНИК УКРАЇНСЬКИХ ІМЕННИКІВ (words.txt у корені репозиторію)
+  // СЛОВНИКИ (words_kids.txt для дітей та words.txt повний ВЕСУМ)
   // =========================================================================
-  let dictionarySet = new Set();
-  let dictionaryArray = [];
-  let dictionaryLoaded = false;
+  const dicts = {
+    kids: { set: new Set(), array: [], loaded: false },
+    full: { set: new Set(), array: [], loaded: false }
+  };
 
-  async function loadDictionary() {
-    const badge = document.getElementById('dictStatusBadge');
+  async function fetchWordList(url, targetObj) {
     try {
-      const res = await fetch('./words.txt', { cache: 'force-cache' });
-      if (!res.ok) throw new Error('Файл words.txt не знайдено');
+      const res = await fetch(url, { cache: 'force-cache' });
+      if (!res.ok) return;
       const text = await res.text();
       const lines = text.split(/\r?\n/);
-
       const tempSet = new Set();
       for (let i = 0; i < lines.length; i++) {
         const w = lines[i].trim().toUpperCase();
@@ -937,22 +940,38 @@
           tempSet.add(w);
         }
       }
-
-      dictionarySet = tempSet;
-      dictionaryArray = Array.from(tempSet);
-      dictionaryLoaded = dictionaryArray.length > 0;
-
-      if (dictionaryLoaded) {
-        badge.textContent = `✅ ${dictionaryArray.length.toLocaleString('uk-UA')} слів`;
-      } else {
-        badge.textContent = '⚠️ Словник порожній';
-      }
+      targetObj.set = tempSet;
+      targetObj.array = Array.from(tempSet);
+      targetObj.loaded = targetObj.array.length > 0;
     } catch (e) {
-      dictionaryLoaded = false;
-      badge.textContent = '⚠️ Файл words.txt не підключено';
+      targetObj.loaded = false;
     }
   }
-  loadDictionary();
+
+  async function initDictionaries() {
+    await Promise.all([
+      fetchWordList('./words_kids.txt', dicts.kids),
+      fetchWordList('./words.txt', dicts.full)
+    ]);
+    updateDictStatusBadge();
+  }
+  initDictionaries();
+
+  function updateDictStatusBadge() {
+    const badge = document.getElementById('dictStatusBadge');
+    const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
+    if (mode === 'kids') {
+      badge.textContent = dicts.kids.loaded
+        ? `🐱 ${dicts.kids.array.length} слів`
+        : '⚠️ Немає words_kids.txt';
+    } else if (mode === 'full') {
+      badge.textContent = dicts.full.loaded
+        ? `📖 ${dicts.full.array.length.toLocaleString('uk-UA')} слів`
+        : '⚠️ Немає words.txt';
+    } else {
+      badge.textContent = '✍️ Вільний режим';
+    }
+  }
 
   // =========================================================================
   // ЗВУКОВИЙ РУШІЙ (Web Audio API)
@@ -1174,34 +1193,37 @@
     return true;
   }
 
-  // Перемикач режиму словника
-  document.getElementById('btnRuleDict').addEventListener('click', async () => {
+  // Перемикачі режиму словника
+  async function setRoomRuleMode(mode) {
     if (!currentRoomId) return;
-    await fbRequest(`rooms/${currentRoomId}`, 'PATCH', { ruleMode: 'dict' });
+    showError('');
+    await fbRequest(`rooms/${currentRoomId}`, 'PATCH', { ruleMode: mode });
     syncRoomNow();
-  });
+  }
 
-  document.getElementById('btnRuleAny').addEventListener('click', async () => {
-    if (!currentRoomId) return;
-    await fbRequest(`rooms/${currentRoomId}`, 'PATCH', { ruleMode: 'any' });
-    syncRoomNow();
-  });
+  document.getElementById('btnRuleKids').addEventListener('click', () => setRoomRuleMode('kids'));
+  document.getElementById('btnRuleFull').addEventListener('click', () => setRoomRuleMode('full'));
+  document.getElementById('btnRuleAny').addEventListener('click', () => setRoomRuleMode('any'));
 
-  // Кнопка випадкового слова зі словника (оптимальна довжина 4–8 літер)
+  // Кнопка випадкового слова (бере з дитячого словника в режимах kids та any, і з повного в режимі full)
   document.getElementById('btnRandomWord').addEventListener('click', () => {
     showError('');
-    if (!dictionaryLoaded || dictionaryArray.length === 0) {
-      showError('Словник words.txt ще не завантажено або відсутній у репозиторії.');
+    const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
+    const activeDict = (mode === 'full' && dicts.full.loaded) ? dicts.full : dicts.kids;
+
+    if (!activeDict.loaded || activeDict.array.length === 0) {
+      showError('Файл словника ще не завантажено в репозиторій.');
       return;
     }
-    const mediumWords = dictionaryArray.filter(w => w.length >= 4 && w.length <= 8);
-    const pool = mediumWords.length > 0 ? mediumWords : dictionaryArray;
+
+    const mediumWords = activeDict.array.filter(w => w.length >= 4 && w.length <= 8);
+    const pool = mediumWords.length > 0 ? mediumWords : activeDict.array;
     const randomWord = pool[Math.floor(Math.random() * pool.length)];
     document.getElementById('secretWordInput').value = randomWord;
     showToast(`Обрано слово з ${randomWord.length} літер 🎲`);
   });
 
-  // Створення кімнати
+  // Створення кімнати (за замовчуванням — дитячий словник)
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1218,7 +1240,7 @@
       await fbRequest(`rooms/${code}`, 'PUT', {
         createdAt: Date.now(),
         status: 'setup',
-        ruleMode: 'dict',
+        ruleMode: 'kids',
         turn: 'p1',
         winner: null,
         scoredRound: false,
@@ -1339,7 +1361,7 @@
     });
   });
 
-  // Загадування слова з перевіркою за словником
+  // Загадування слова з перевіркою за обраним словником
   document.getElementById('btnLockWord').addEventListener('click', async () => {
     unlockAudio();
     if (!currentRoomId || !myRole) return;
@@ -1353,14 +1375,24 @@
       return;
     }
 
-    const ruleMode = (latestRoomData && latestRoomData.ruleMode) || 'dict';
-    if (ruleMode === 'dict') {
-      if (!dictionaryLoaded) {
-        showError('Файл словника words.txt не завантажено. Перемкніть правило на «Будь-які слова» або додайте words.txt.');
+    const ruleMode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
+
+    if (ruleMode === 'kids') {
+      if (!dicts.kids.loaded) {
+        showError('Файл words_kids.txt не завантажено в репозиторій.');
         return;
       }
-      if (!dictionarySet.has(cleanWord)) {
-        showError(`Слова «${cleanWord}» немає у словнику! Введи загальний іменник в однині (напр. КОТИК, ЯБЛУКО) або натисни 🎲`);
+      if (!dicts.kids.set.has(cleanWord)) {
+        showError(`Слова «${cleanWord}» немає у дитячому словнику! Обери просте слово або натисни 🎲`);
+        return;
+      }
+    } else if (ruleMode === 'full') {
+      if (!dicts.full.loaded) {
+        showError('Файл words.txt не завантажено в репозиторій.');
+        return;
+      }
+      if (!dicts.full.set.has(cleanWord)) {
+        showError(`Слова «${cleanWord}» немає у словнику ВЕСУМ! Потрібен іменник в однині.`);
         return;
       }
     }
@@ -1475,13 +1507,19 @@
     if (data.status === 'setup') {
       showScreen('screenSetup');
 
-      // Синхронізація кнопок режиму словника
-      const ruleMode = data.ruleMode || 'dict';
-      document.getElementById('btnRuleDict').classList.toggle('active', ruleMode === 'dict');
+      const ruleMode = data.ruleMode || 'kids';
+      document.getElementById('btnRuleKids').classList.toggle('active', ruleMode === 'kids');
+      document.getElementById('btnRuleFull').classList.toggle('active', ruleMode === 'full');
       document.getElementById('btnRuleAny').classList.toggle('active', ruleMode === 'any');
-      document.getElementById('secretWordLabel').textContent = ruleMode === 'dict'
-        ? 'Загадай слово зі словника (іменник, однина):'
-        : 'Загадай будь-яке українське слово для суперника:';
+      updateDictStatusBadge();
+
+      if (ruleMode === 'kids') {
+        document.getElementById('secretWordLabel').textContent = 'Загадай просте слово з дитячого словника:';
+      } else if (ruleMode === 'full') {
+        document.getElementById('secretWordLabel').textContent = 'Загадай іменник в однині зі словника ВЕСУМ:';
+      } else {
+        document.getElementById('secretWordLabel').textContent = 'Загадай будь-яке українське слово:';
+      }
 
       const setupSb = document.getElementById('setupScoreboard');
       setupSb.style.display = (p1Score > 0 || p2Score > 0) ? 'flex' : 'none';
