@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ПушноСлов — мурський бій на двох</title>
+  <title>ПушиноСлов — мурський бій на двох</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -308,6 +308,7 @@
     .btn-pink { background: var(--pusheen-pink); }
     .btn-blue { background: var(--cons-bg); }
     .btn-yellow { background: var(--vowel-bg); }
+    .btn-mint { background: var(--hit-bg); }
     .btn-danger { background: #FFD1D8; color: #8A1C2D; }
     .btn-tg {
       background: #2AABEE;
@@ -327,7 +328,7 @@
 
     .divider {
       text-align: center;
-      margin: 14px 0;
+      margin: 13px 0;
       position: relative;
       font-size: 11px;
       font-weight: 800;
@@ -338,7 +339,7 @@
       content: "";
       position: absolute;
       top: 50%;
-      width: 32%;
+      width: 30%;
       height: 2px;
       background: #EFE5DC;
     }
@@ -419,7 +420,7 @@
       50% { transform: scale(1.35); opacity: 0.5; }
     }
 
-    /* Dictionary Rules Box */
+    /* Dictionary & Bot Rules Box */
     .dict-box {
       background: #F4F9FF;
       border: 2px solid var(--cons-border);
@@ -470,6 +471,22 @@
       background: var(--vowel-bg);
       border-color: var(--pusheen-dark);
       box-shadow: 0 2px 0 var(--pusheen-dark);
+    }
+
+    .bot-diff-box {
+      background: #F2FFF7;
+      border: 2px solid #75D1A2;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .bot-diff-box .dict-header {
+      color: #115E3B;
+    }
+
+    .bot-diff-opt.active {
+      background: #C8F7DC;
     }
 
     .word-input-row {
@@ -1067,7 +1084,7 @@
         </g>
       </svg>
       <div class="title-box">
-        <h1>ПушноСлов</h1>
+        <h1>ПушиноСлов</h1>
         <p>мурський бій на двох</p>
       </div>
     </div>
@@ -1088,7 +1105,13 @@
     <input type="text" id="playerNameInput" class="input-box" placeholder="Наприклад: Саша або Аліса" maxlength="16" />
 
     <button class="btn btn-pink" id="btnCreateRoom" type="button">
-      🐾 Створити нову гру
+      🐾 Створити гру на двох
+    </button>
+
+    <div class="divider">АБО ГРАТИ НАОДИНЦІ</div>
+
+    <button class="btn btn-mint" id="btnPlayBot" type="button">
+      🐱 Грати проти Пушина (Бот)
     </button>
 
     <div class="divider">АБО ПРИЄДНАТИСЯ ЗА КОДОМ</div>
@@ -1116,7 +1139,8 @@
       </div>
     </div>
 
-    <div class="info-card">
+    <!-- Online Room Share Card -->
+    <div class="info-card" id="onlineLobbyCard">
       <div style="font-size:12px; font-weight:800;">Код вашої кімнати:</div>
       <div class="code-big" id="lobbyRoomCode">----</div>
       <div style="font-size:11px; font-weight:700; color:#7A6E65;">
@@ -1133,6 +1157,25 @@
       <div class="status-badge">
         <span class="dot-pulse"></span>
         <span id="opponentStatusText">Чекаємо на другого гравця...</span>
+      </div>
+    </div>
+
+    <!-- Bot Difficulty Selector (Visible only in Bot Mode) -->
+    <div class="bot-diff-box" id="botDifficultyBox" style="display:none;">
+      <div class="dict-header">
+        <span>🤖 Рівень складності Пушина:</span>
+        <span class="dict-status" id="botDiffBadge">🐱 Домашній кіт</span>
+      </div>
+      <div class="rule-toggle">
+        <button type="button" class="rule-opt bot-diff-opt" id="btnBotEasy" data-diff="easy">
+          🍼 Кошеня
+        </button>
+        <button type="button" class="rule-opt bot-diff-opt active" id="btnBotMedium" data-diff="medium">
+          🐱 Домашній
+        </button>
+        <button type="button" class="rule-opt bot-diff-opt" id="btnBotHard" data-diff="hard">
+          🦊 Хитрий кіт
+        </button>
       </div>
     </div>
 
@@ -1356,10 +1399,17 @@
 
 <script>
   // =========================================================================
-  // СЛОВНИКИ (words_kids.txt та words.txt у корені репозиторію)
+  // СЛОВНИКИ (words_kids.txt та words.txt + резервний міні-набір)
   // =========================================================================
-  let kidsSet = new Set();
-  let kidsArray = [];
+  const FALLBACK_KIDS = [
+    'КОТИК','СОБАКА','МОЛОКО','ЯБЛУКО','СОНЦЕ','ХМАРА','ДЕРЕВО','КВІТКА',
+    'РАКЕТА','МАШИНА','ЛІТАК','КОРАБЕЛЬ','КНИЖКА','ШКОЛА','ВЕСЕЛКА','МОРОЗИВО',
+    'КАВУН','БАНАН','ПОЛУНИЦЯ','ШОКОЛАД','ЦУКЕРКА','МЕТЕЛИК','ЇЖАЧОК','БІЛОЧКА',
+    'ВЕДМІДЬ','ЛИСИЧКА','ЗАЙЧИК','ДЕЛЬФІН','ЧЕРЕПАХА','ПІНГВІН','ЖИРАФА','СЛОНЕНЯ'
+  ];
+
+  let kidsSet = new Set(FALLBACK_KIDS);
+  let kidsArray = [...FALLBACK_KIDS];
   let fullSet = new Set();
   let fullArray = [];
 
@@ -1386,11 +1436,15 @@
       fetchWordFile('words.txt')
     ]);
 
-    kidsArray = kArr;
-    kidsSet = new Set(kArr);
+    if (kArr.length > 0) {
+      kidsArray = kArr;
+      kidsSet = new Set(kArr);
+    }
 
-    fullArray = fArr;
-    fullSet = new Set(fArr);
+    if (fArr.length > 0) {
+      fullArray = fArr;
+      fullSet = new Set(fArr);
+    }
 
     updateDictBadge();
   }
@@ -1400,9 +1454,7 @@
     const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
 
     if (mode === 'kids') {
-      badge.textContent = kidsArray.length > 0
-        ? `🐱 ${kidsArray.length} дитячих слів`
-        : '⚠️ Файл words_kids.txt не знайдено';
+      badge.textContent = `🐱 ${kidsArray.length} дитячих слів`;
     } else if (mode === 'full') {
       badge.textContent = fullArray.length > 0
         ? `📖 ${fullArray.length.toLocaleString('uk-UA')} слів`
@@ -1583,7 +1635,7 @@
   }
 
   // =========================================================================
-  // ЛОГІКА ГРИ, СИНХРОНІЗАЦІЯ ЧАСУ З FIREBASE ТА REST API
+  // ЛОГІКА ГРИ, СИНХРОНІЗАЦІЯ ЧАСУ З FIREBASE ТА РЕЖИМ БОТА
   // =========================================================================
   const DB_URL = "https://pusheen-words-default-rtdb.europe-west1.firebasedatabase.app";
   const TURN_LIMIT_SEC = 30;
@@ -1597,13 +1649,18 @@
     'Ч','Ш','Щ','Ь','Ю','Я'
   ];
   const VOWELS = new Set(['А','Е','Є','И','І','Ї','О','У','Ю','Я']);
+  const FREQ_LETTERS = ['О','А','И','Н','Е','І','Т','Р','К','С','Л','В','М','Д','П','У','Я','З','Б','Г','Ч','Й','Х','Ж','Ш','Ю','Ц','Є','Ї','Щ','Ф','Ь','Ґ'];
 
   let serverOffsetMs = 0;
   let serverClockSynced = false;
 
   function serverNow() {
-    return Date.now() + serverOffsetMs;
+    return isBotMode ? Date.now() : (Date.now() + serverOffsetMs);
   }
+
+  let isBotMode = false;
+  let botDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
+  let botThinkTimer = null;
 
   let pollTimer = null;
   let turnTickTimer = null;
@@ -1646,7 +1703,41 @@
   const urlRoom = urlParams.get('room');
   const savedLastRoom = localStorage.getItem('pusheen_last_room');
 
+  // Допоміжне застосування JSON-патчу в локальному режимі бота
+  function applyLocalPatch(target, patch) {
+    for (const [key, val] of Object.entries(patch)) {
+      const parts = key.split('/');
+      let cur = target;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = val;
+    }
+  }
+
   async function fbRequest(path, method = 'GET', body = null) {
+    // Локальний режим гри проти бота — працюємо прямо з latestRoomData
+    if (isBotMode) {
+      if (method === 'GET') {
+        return JSON.parse(JSON.stringify(latestRoomData));
+      }
+      const prefix = `rooms/${currentRoomId}`;
+      const subPath = path === prefix ? '' : path.replace(`${prefix}/`, '');
+      if (!subPath) {
+        if (method === 'PUT') latestRoomData = JSON.parse(JSON.stringify(body));
+        else if (method === 'PATCH') applyLocalPatch(latestRoomData, body);
+      } else {
+        if (method === 'PUT') applyLocalPatch(latestRoomData, { [subPath]: body });
+        else if (method === 'PATCH') {
+          const prefixed = {};
+          for (const [k, v] of Object.entries(body)) prefixed[`${subPath}/${k}`] = v;
+          applyLocalPatch(latestRoomData, prefixed);
+        }
+      }
+      return JSON.parse(JSON.stringify(latestRoomData));
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
     try {
@@ -1676,8 +1767,8 @@
     }
   }
 
-  // Калібрування годинника пристрою відносно сервера Firebase
   async function syncServerClock() {
+    if (isBotMode) return;
     try {
       const t0 = Date.now();
       const serverTs = await fbRequest(`clockSync/${playerId}`, 'PUT', { '.sv': 'timestamp' });
@@ -1818,6 +1909,290 @@
   document.getElementById('btnRuleFull').addEventListener('click', () => setRoomRuleMode('full'));
   document.getElementById('btnRuleAny').addEventListener('click', () => setRoomRuleMode('any'));
 
+  // =========================================================================
+  // ВИБІР СКЛАДНОСТІ БОТА ТА ШТУЧНИЙ ІНТЕЛЕКТ ПУШИНА
+  // =========================================================================
+  function setBotDifficulty(diff) {
+    botDifficulty = diff;
+    document.querySelectorAll('.bot-diff-opt').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-diff') === diff);
+    });
+    const labels = {
+      easy: '🍼 Кошеня',
+      medium: '🐱 Домашній кіт',
+      hard: '🦊 Хитрий кіт'
+    };
+    document.getElementById('botDiffBadge').textContent = labels[diff] || labels.medium;
+    if (isBotMode && latestRoomData && latestRoomData.p2) {
+      latestRoomData.p2.name = `Пушин (${labels[diff].split(' ')[1]})`;
+      renderRoomState(latestRoomData);
+    }
+  }
+
+  document.querySelectorAll('.bot-diff-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setBotDifficulty(btn.getAttribute('data-diff'));
+    });
+  });
+
+  function pickBotSecretWordAndClue(ruleMode) {
+    let pool = [];
+    if (ruleMode === 'full' && fullArray.length > 0) {
+      pool = fullArray;
+    } else {
+      pool = kidsArray.length > 0 ? kidsArray : FALLBACK_KIDS;
+    }
+
+    let filtered = pool;
+    if (botDifficulty === 'easy') {
+      filtered = pool.filter(w => w.length >= 4 && w.length <= 5);
+    } else if (botDifficulty === 'medium') {
+      filtered = pool.filter(w => w.length >= 5 && w.length <= 7);
+    } else {
+      filtered = pool.filter(w => w.length >= 6 && w.length <= 10);
+    }
+    if (filtered.length === 0) filtered = pool;
+
+    const chosenWord = filtered[Math.floor(Math.random() * filtered.length)];
+    let chosenClue = '';
+    if (botDifficulty === 'easy') {
+      chosenClue = `${chosenWord.length} літер 🐾`;
+    } else if (botDifficulty === 'medium' && Math.random() < 0.5) {
+      chosenClue = 'Слово зі словника 📚';
+    }
+    return { word: chosenWord, clue: chosenClue };
+  }
+
+  function scheduleBotTurnIfNeeded() {
+    if (!isBotMode || !latestRoomData || latestRoomData.status !== 'playing') return;
+    if (latestRoomData.turn !== 'p2' || latestRoomData.blitzPaused) return;
+    if (botThinkTimer) return;
+
+    const now = serverNow();
+    const waitUntilStart = Math.max(0, (latestRoomData.turnStartedAt || now) - now);
+    const thinkDelay = botDifficulty === 'hard'
+      ? 1200 + Math.random() * 900
+      : 1600 + Math.random() * 1400;
+
+    botThinkTimer = setTimeout(async () => {
+      botThinkTimer = null;
+      await executeBotMove();
+    }, waitUntilStart + thinkDelay);
+  }
+
+  async function executeBotMove() {
+    if (!isBotMode || !latestRoomData || latestRoomData.status !== 'playing') return;
+    if (latestRoomData.turn !== 'p2' || latestRoomData.blitzPaused || isBusy) return;
+
+    const playerWord = latestRoomData.p1?.word || '';
+    const botGuesses = getGuessedLetters(latestRoomData.p2?.guesses);
+    const guessedSet = new Set(botGuesses);
+    const available = UKR_ALPHABET.filter(l => !guessedSet.has(l));
+    if (available.length === 0) return;
+
+    // Підрахунок, скільки унікальних літер слова гравця ще закрито
+    const playerLetters = [...playerWord].filter(ch => UKR_ALPHABET.includes(ch));
+    const unrevealedUnique = new Set(playerLetters.filter(ch => !guessedSet.has(ch)));
+
+    // 1. Спроба вгадати слово цілком на фініші (для Домашнього та Хитрого кота)
+    if (unrevealedUnique.size === 1 && botDifficulty !== 'easy') {
+      const blitzChance = botDifficulty === 'hard' ? 0.75 : 0.35;
+      if (Math.random() < blitzChance) {
+        const botName = latestRoomData.p2?.name || 'Пушин';
+        const isCorrect = botDifficulty === 'hard' ? (Math.random() < 0.85) : (Math.random() < 0.6);
+        const winnerRole = isCorrect ? 'p2' : 'p1';
+
+        playGameSound(isCorrect ? 'lose' : 'win');
+        setCatMood(isCorrect ? 'sad' : 'happy', !isCorrect, 0);
+
+        const roomPatch = {
+          status: 'finished',
+          winner: winnerRole,
+          winReason: isCorrect
+            ? `⚡ ${botName} ризикнув і вгадав твоє слово «${playerWord}» цілком!`
+            : `💥 ${botName} ризикнув назвати слово цілком і помилився!`,
+          lastEvent: isCorrect
+            ? `⚡ ${botName} вгадав слово цілком!`
+            : `💥 ${botName} помилився зі словом цілком!`
+        };
+
+        if (!latestRoomData.scoredRound) {
+          const curScore = latestRoomData[winnerRole]?.score || 0;
+          await fbRequest(`rooms/${currentRoomId}/${winnerRole}/score`, 'PUT', curScore + 1);
+          roomPatch.scoredRound = true;
+        }
+        await fbRequest(`rooms/${currentRoomId}`, 'PATCH', roomPatch);
+        syncRoomNow();
+        return;
+      }
+    }
+
+    // 2. Вибір чергової літери залежно від рівня складності
+    let chosenLetter = null;
+
+    if (botDifficulty === 'easy') {
+      // Кошеня: часто бере випадкові літери, інколи популярні голосні
+      if (Math.random() < 0.45) {
+        const topPool = FREQ_LETTERS.slice(0, 12).filter(l => !guessedSet.has(l));
+        if (topPool.length > 0) chosenLetter = topPool[Math.floor(Math.random() * topPool.length)];
+      }
+      if (!chosenLetter) {
+        chosenLetter = available[Math.floor(Math.random() * available.length)];
+      }
+    } else {
+      // Домашній та Хитрий кіт: фільтруємо словник за шаблоном відкритих літер
+      const dictPool = (latestRoomData.ruleMode === 'full' && fullArray.length > 0)
+        ? fullArray
+        : kidsArray;
+
+      const matchingWords = dictPool.filter(w => {
+        if (w.length !== playerWord.length) return false;
+        for (let i = 0; i < w.length; i++) {
+          const pCh = playerWord[i];
+          const wCh = w[i];
+          if (!UKR_ALPHABET.includes(pCh)) {
+            if (pCh !== wCh) return false;
+          } else if (guessedSet.has(pCh)) {
+            if (wCh !== pCh) return false;
+          } else {
+            if (guessedSet.has(wCh)) return false;
+          }
+        }
+        return true;
+      });
+
+      const smartChance = botDifficulty === 'hard' ? 0.88 : 0.58;
+      if (matchingWords.length > 0 && Math.random() < smartChance) {
+        const letterCounts = {};
+        for (const w of matchingWords) {
+          const uniq = new Set([...w]);
+          for (const ch of uniq) {
+            if (!guessedSet.has(ch) && UKR_ALPHABET.includes(ch)) {
+              letterCounts[ch] = (letterCounts[ch] || 0) + 1;
+            }
+          }
+        }
+        const sorted = Object.entries(letterCounts).sort((a, b) => b[1] - a[1]);
+        if (sorted.length > 0) {
+          const topSlice = botDifficulty === 'hard' ? sorted.slice(0, 2) : sorted.slice(0, 4);
+          chosenLetter = topSlice[Math.floor(Math.random() * topSlice.length)][0];
+        }
+      }
+
+      if (!chosenLetter) {
+        const freqPool = FREQ_LETTERS.filter(l => !guessedSet.has(l));
+        const sliceLen = botDifficulty === 'hard' ? 5 : 10;
+        const candidates = freqPool.slice(0, sliceLen);
+        chosenLetter = candidates[Math.floor(Math.random() * candidates.length)] || available[0];
+      }
+    }
+
+    // 3. Виконуємо хід бота
+    const botName = latestRoomData.p2?.name || 'Пушин';
+    const updatedGuesses = [...botGuesses, chosenLetter];
+    const isHit = playerWord.includes(chosenLetter);
+    const solved = isWordSolved(playerWord, updatedGuesses);
+
+    await fbRequest(`rooms/${currentRoomId}/p2/guesses/${chosenLetter}`, 'PUT', true);
+
+    const roomPatch = { blitzPaused: false };
+
+    if (solved) {
+      playGameSound('lose');
+      setCatMood('sad', false, 0);
+      roomPatch.status = 'finished';
+      roomPatch.winner = 'p2';
+      roomPatch.winReason = `${botName} відкрив усі літери твого слова!`;
+      roomPatch.lastEvent = `😿 ${botName} відгадав твоє слово!`;
+      if (!latestRoomData.scoredRound) {
+        const curScore = latestRoomData.p2?.score || 0;
+        await fbRequest(`rooms/${currentRoomId}/p2/score`, 'PUT', curScore + 1);
+        roomPatch.scoredRound = true;
+      }
+    } else if (isHit) {
+      playGameSound('miss');
+      roomPatch.turnStartedAt = serverNow();
+      roomPatch.lastEvent = `🐾 ${botName} влучив у літеру «${chosenLetter}» — ходить ще раз!`;
+      if (Math.random() < 0.35) {
+        showReactionBanner(`${botName}: 😸 Мур, влучив!`);
+      }
+    } else {
+      playGameSound('hit');
+      roomPatch.turn = 'p1';
+      roomPatch.turnStartedAt = serverNow() + TURN_INTRO_MS;
+      roomPatch.lastEvent = `❌ У ${botName} промах («${chosenLetter}») — твій хід!`;
+      if (Math.random() < 0.35) {
+        showReactionBanner(`${botName}: 🙈 Ой, мимо!`);
+      }
+    }
+
+    await fbRequest(`rooms/${currentRoomId}`, 'PATCH', roomPatch);
+    syncRoomNow();
+  }
+
+  // =========================================================================
+  // КНОПКИ СТАРТУ: ОНЛАЙН ТА ГРА ПРОТИ БОТА
+  // =========================================================================
+  document.getElementById('btnPlayBot').addEventListener('click', () => {
+    unlockAudio();
+    showError('');
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (turnTickTimer) { clearInterval(turnTickTimer); turnTickTimer = null; }
+    if (botThinkTimer) { clearTimeout(botThinkTimer); botThinkTimer = null; }
+
+    const nameInput = document.getElementById('playerNameInput').value.trim() || 'Гравець';
+    localStorage.setItem('pusheen_word_name', nameInput);
+
+    isBotMode = true;
+    currentRoomId = 'BOT';
+    myRole = 'p1';
+    lastResetStampSeen = 0;
+
+    const labels = { easy: 'Кошеня', medium: 'Домашній', hard: 'Хитрий кіт' };
+    const now = Date.now();
+
+    latestRoomData = {
+      createdAt: now,
+      lastResetStamp: now,
+      status: 'setup',
+      ruleMode: 'kids',
+      turn: 'p1',
+      turnStartedAt: now + TURN_INTRO_MS,
+      blitzPaused: false,
+      blitzRemainingSec: TURN_LIMIT_SEC,
+      winner: null,
+      winReason: '',
+      scoredRound: false,
+      lastEvent: '',
+      p1: {
+        id: playerId,
+        name: nameInput,
+        word: '',
+        clue: '',
+        ready: false,
+        guesses: {},
+        score: 0
+      },
+      p2: {
+        id: 'bot_pusheen',
+        name: `Пушин (${labels[botDifficulty]})`,
+        word: '',
+        clue: '',
+        ready: false,
+        guesses: {},
+        score: 0
+      }
+    };
+
+    prevTracker = { roomId: null, status: null, turn: null, p1GuessesCount: 0, p2GuessesCount: 0 };
+    document.getElementById('headerRoomBadge').style.display = 'block';
+    document.getElementById('headerRoomCode').textContent = 'БОТ';
+    setCatMood('normal', false, 0);
+
+    turnTickTimer = setInterval(updateTurnTimerUI, 200);
+    renderRoomState(latestRoomData);
+  });
+
   document.getElementById('btnRandomWord').addEventListener('click', () => {
     showError('');
     const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
@@ -1845,6 +2220,7 @@
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
+    isBotMode = false;
     const nameInput = document.getElementById('playerNameInput').value.trim() || 'Гравець 1';
     localStorage.setItem('pusheen_word_name', nameInput);
 
@@ -1892,6 +2268,7 @@
   document.getElementById('btnJoinRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
+    isBotMode = false;
     const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
     if (code.length < 4) {
       showError('Введи 4-значний код кімнати');
@@ -1901,6 +2278,7 @@
   });
 
   async function joinRoomByCode(code, isAuto = false) {
+    isBotMode = false;
     const savedName = localStorage.getItem('pusheen_word_name') || '';
     const inputName = document.getElementById('playerNameInput').value.trim();
     const nameInput = inputName || savedName || 'Гравець 2';
@@ -1954,6 +2332,7 @@
   async function connectToRoom(code, role) {
     if (pollTimer) clearInterval(pollTimer);
     if (turnTickTimer) clearInterval(turnTickTimer);
+    if (botThinkTimer) { clearTimeout(botThinkTimer); botThinkTimer = null; }
 
     await syncServerClock();
 
@@ -1972,7 +2351,7 @@
     document.getElementById('lobbyRoomCode').textContent = code;
 
     const inviteUrl = getInviteUrl(code);
-    const tgText = encodeURIComponent(`Привіт! Зіграймо у «ПушноСлов — мурський бій на двох» 🐱\nКод кімнати: ${code}`);
+    const tgText = encodeURIComponent(`Привіт! Зіграймо у «ПушиноСлов — мурський бій на двох» 🐱\nКод кімнати: ${code}`);
     document.getElementById('btnShareTg').href = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${tgText}`;
 
     syncRoomNow();
@@ -2111,6 +2490,18 @@
       playGameSound('purr');
       showReactionBanner(`Ти: ${text}`);
 
+      if (isBotMode) {
+        const botReplies = ['😸 Мур-мяу!', '🐾 Лапкою по літері!', '🔥 Гарний хід!', '😺 Няв!'];
+        const reply = botReplies[Math.floor(Math.random() * botReplies.length)];
+        setTimeout(() => {
+          if (isBotMode && latestRoomData) {
+            playGameSound('purr');
+            showReactionBanner(`${latestRoomData.p2?.name || 'Пушин'}: ${reply}`);
+          }
+        }, 900);
+        return;
+      }
+
       try {
         await fbRequest(`rooms/${currentRoomId}/reaction`, 'PUT', {
           from: myRole,
@@ -2226,6 +2617,18 @@
         guesses: {}
       });
 
+      // Якщо режим бота — бот одразу загадує своє слово згідно складності
+      if (isBotMode) {
+        const ruleMode = latestRoomData.ruleMode || 'kids';
+        const botChoice = pickBotSecretWordAndClue(ruleMode);
+        await fbRequest(`rooms/${currentRoomId}/p2`, 'PATCH', {
+          word: botChoice.word,
+          clue: botChoice.clue,
+          ready: true,
+          guesses: {}
+        });
+      }
+
       const d = await fbRequest(`rooms/${currentRoomId}`, 'GET');
       const p1Valid = d && d.p1 && d.p1.ready && d.p1.word && d.p1.word.length >= 3;
       const p2Valid = d && d.p2 && d.p2.ready && d.p2.word && d.p2.word.length >= 3;
@@ -2281,7 +2684,7 @@
   });
 
   function checkAndPlaySoundEvents(data) {
-    if (data.reaction && data.reaction.ts && data.reaction.ts > lastHandledReactionTs) {
+    if (!isBotMode && data.reaction && data.reaction.ts && data.reaction.ts > lastHandledReactionTs) {
       lastHandledReactionTs = data.reaction.ts;
       if (data.reaction.from !== myRole) {
         playGameSound('purr');
@@ -2316,7 +2719,7 @@
         playGameSound('lose');
         setCatMood('sad', false, 0);
       }
-    } else if (data.status === 'playing') {
+    } else if (!isBotMode && data.status === 'playing') {
       const oppRole = myRole === 'p1' ? 'p2' : 'p1';
       const prevOppG = oppRole === 'p1' ? prevTracker.p1GuessesCount : prevTracker.p2GuessesCount;
       const currOppG = oppRole === 'p1' ? p1G : p2G;
@@ -2420,6 +2823,10 @@
       showScreen('screenSetup');
       document.getElementById('wholeGuessModal').classList.remove('active');
 
+      // Перемикання карток лобі (Онлайн vs Бот)
+      document.getElementById('onlineLobbyCard').style.display = isBotMode ? 'none' : 'block';
+      document.getElementById('botDifficultyBox').style.display = isBotMode ? 'block' : 'none';
+
       const ruleMode = data.ruleMode || 'kids';
       document.getElementById('btnRuleKids').classList.toggle('active', ruleMode === 'kids');
       document.getElementById('btnRuleFull').classList.toggle('active', ruleMode === 'full');
@@ -2517,6 +2924,11 @@
           : `⏳ ХІД СУПЕРНИКА (${opp ? opp.name : '...'})`;
       }
       updateTurnTimerUI();
+
+      // Якщо зараз хід бота — запускаємо його логіку
+      if (isBotMode && data.turn === 'p2') {
+        scheduleBotTurnIfNeeded();
+      }
     }
 
     document.getElementById('enemyNameLabel').textContent = opp ? opp.name : 'Суперник';
@@ -2824,8 +3236,10 @@
 
   async function resetRound() {
     if (!currentRoomId || !latestRoomData || isBusy) return;
+    if (botThinkTimer) { clearTimeout(botThinkTimer); botThinkTimer = null; }
+
     isBusy = true;
-    resetGuardUntil = Date.now() + 2500;
+    resetGuardUntil = isBotMode ? 0 : (Date.now() + 2500);
 
     document.getElementById('secretWordInput').value = '';
     document.getElementById('secretClueInput').value = '';
@@ -2912,6 +3326,11 @@
       clearInterval(turnTickTimer);
       turnTickTimer = null;
     }
+    if (botThinkTimer) {
+      clearTimeout(botThinkTimer);
+      botThinkTimer = null;
+    }
+    isBotMode = false;
     currentRoomId = null;
     myRole = null;
     latestRoomData = null;
