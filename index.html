@@ -323,6 +323,76 @@
       50% { transform: scale(1.35); opacity: 0.5; }
     }
 
+    /* Dictionary Rules Box */
+    .dict-box {
+      background: #F4F9FF;
+      border: 2.5px solid var(--cons-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .dict-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cons-text);
+      margin-bottom: 8px;
+    }
+
+    .dict-status {
+      font-size: 11px;
+      background: #FFF;
+      border: 1.5px solid var(--cons-border);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .rule-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .rule-opt {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 11px;
+      border: 2px solid var(--pusheen-dark);
+      background: #FFF;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--pusheen-dark);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .rule-opt.active {
+      background: var(--vowel-bg);
+      border-color: var(--pusheen-dark);
+      box-shadow: 0 2px 0 var(--pusheen-dark);
+    }
+
+    .word-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .word-input-row .input-box {
+      margin-bottom: 0;
+    }
+
+    .btn-dice {
+      width: 50px;
+      flex-shrink: 0;
+      padding: 0;
+      font-size: 20px;
+      background: var(--vowel-bg);
+    }
+
     .scoreboard {
       display: flex;
       align-items: center;
@@ -359,7 +429,6 @@
       gap: 6px;
     }
 
-    /* Turn Banner */
     .turn-banner {
       border-radius: 16px;
       padding: 10px 12px;
@@ -392,7 +461,6 @@
       100% { transform: scale(1); }
     }
 
-    /* Event Feedback Pill */
     .last-event-bar {
       text-align: center;
       font-size: 12px;
@@ -718,18 +786,39 @@
       </div>
     </div>
 
+    <!-- Dictionary Mode Selector -->
+    <div class="dict-box">
+      <div class="dict-header">
+        <span>📚 Правила слів:</span>
+        <span class="dict-status" id="dictStatusBadge">Завантаження словника...</span>
+      </div>
+      <div class="rule-toggle">
+        <button type="button" class="rule-opt active" id="btnRuleDict">
+          📖 Тільки зі словника (іменники)
+        </button>
+        <button type="button" class="rule-opt" id="btnRuleAny">
+          ✍️ Будь-які слова
+        </button>
+      </div>
+    </div>
+
     <div id="wordFormBlock">
-      <label class="field-label" for="secretWordInput">
-        Загадай слово для суперника (українською):
+      <label class="field-label" for="secretWordInput" id="secretWordLabel">
+        Загадай слово для суперника (іменник, однина):
       </label>
-      <input
-        type="text"
-        id="secretWordInput"
-        class="input-box"
-        placeholder="Введи слово (від 2 до 14 літер)"
-        maxlength="14"
-        autocomplete="off"
-      />
+      <div class="word-input-row">
+        <input
+          type="text"
+          id="secretWordInput"
+          class="input-box"
+          placeholder="Введи слово або натисни 🎲"
+          maxlength="14"
+          autocomplete="off"
+        />
+        <button class="btn btn-dice" id="btnRandomWord" type="button" title="Випадкове слово зі словника">
+          🎲
+        </button>
+      </div>
       <button class="btn btn-pink" id="btnLockWord" type="button">
         🔒 Загадати слово і почати
       </button>
@@ -827,7 +916,46 @@
 
 <script>
   // =========================================================================
-  // ЗВУКОВИЙ РУШІЙ (Web Audio API — працює без зовнішніх аудіофайлів)
+  // СЛОВНИК УКРАЇНСЬКИХ ІМЕННИКІВ (words.txt у корені репозиторію)
+  // =========================================================================
+  let dictionarySet = new Set();
+  let dictionaryArray = [];
+  let dictionaryLoaded = false;
+
+  async function loadDictionary() {
+    const badge = document.getElementById('dictStatusBadge');
+    try {
+      const res = await fetch('./words.txt', { cache: 'force-cache' });
+      if (!res.ok) throw new Error('Файл words.txt не знайдено');
+      const text = await res.text();
+      const lines = text.split(/\r?\n/);
+
+      const tempSet = new Set();
+      for (let i = 0; i < lines.length; i++) {
+        const w = lines[i].trim().toUpperCase();
+        if (w.length >= 3 && w.length <= 14) {
+          tempSet.add(w);
+        }
+      }
+
+      dictionarySet = tempSet;
+      dictionaryArray = Array.from(tempSet);
+      dictionaryLoaded = dictionaryArray.length > 0;
+
+      if (dictionaryLoaded) {
+        badge.textContent = `✅ ${dictionaryArray.length.toLocaleString('uk-UA')} слів`;
+      } else {
+        badge.textContent = '⚠️ Словник порожній';
+      }
+    } catch (e) {
+      dictionaryLoaded = false;
+      badge.textContent = '⚠️ Файл words.txt не підключено';
+    }
+  }
+  loadDictionary();
+
+  // =========================================================================
+  // ЗВУКОВИЙ РУШІЙ (Web Audio API)
   // =========================================================================
   let soundEnabled = localStorage.getItem('pusheen_sound') !== 'off';
   let audioCtx = null;
@@ -884,40 +1012,35 @@
     });
   }
 
-  // 4 окремі звукові теми
   function playGameSound(eventType) {
     if (!soundEnabled) return;
     switch (eventType) {
       case 'hit':
-        // Дзвінкий позитивний «дзінь-дзінь» вгору (вгадана літера!)
         playToneSequence([
-          [587.33, 0.10, 'sine', 0.22, 0.02],     // D5
-          [880.00, 0.18, 'triangle', 0.24, 0]     // A5
+          [587.33, 0.10, 'sine', 0.22, 0.02],
+          [880.00, 0.18, 'triangle', 0.24, 0]
         ]);
         break;
       case 'miss':
-        // М'який глухий низхідний сигнал (неправильна літера / перехід ходу)
         playToneSequence([
-          [329.63, 0.12, 'triangle', 0.20, 0.03], // E4
-          [246.94, 0.20, 'sine', 0.22, 0]         // B3
+          [329.63, 0.12, 'triangle', 0.20, 0.03],
+          [246.94, 0.20, 'sine', 0.22, 0]
         ]);
         break;
       case 'win':
-        // Святкова переможна мелодія (4 ноти вгору)
         playToneSequence([
-          [523.25, 0.11, 'triangle', 0.25, 0.02], // C5
-          [659.25, 0.11, 'triangle', 0.25, 0.02], // E5
-          [783.99, 0.13, 'triangle', 0.26, 0.03], // G5
-          [1046.50, 0.34, 'triangle', 0.30, 0]    // C6
+          [523.25, 0.11, 'triangle', 0.25, 0.02],
+          [659.25, 0.11, 'triangle', 0.25, 0.02],
+          [783.99, 0.13, 'triangle', 0.26, 0.03],
+          [1046.50, 0.34, 'triangle', 0.30, 0]
         ]);
         break;
       case 'lose':
-        // Сумний низхідний «мяу-акорд» поразки
         playToneSequence([
-          [440.00, 0.16, 'sine', 0.22, 0.03],     // A4
-          [392.00, 0.16, 'sine', 0.22, 0.03],     // G4
-          [349.23, 0.18, 'sine', 0.22, 0.03],     // F4
-          [293.66, 0.36, 'triangle', 0.24, 0]     // D4
+          [440.00, 0.16, 'sine', 0.22, 0.03],
+          [392.00, 0.16, 'sine', 0.22, 0.03],
+          [349.23, 0.18, 'sine', 0.22, 0.03],
+          [293.66, 0.36, 'triangle', 0.24, 0]
         ]);
         break;
     }
@@ -943,7 +1066,6 @@
   let latestRoomData = null;
   let isBusy = false;
 
-  // Відстеження попередніх станів для точного запуску звуків
   let prevTracker = {
     roomId: null,
     status: null,
@@ -1052,6 +1174,33 @@
     return true;
   }
 
+  // Перемикач режиму словника
+  document.getElementById('btnRuleDict').addEventListener('click', async () => {
+    if (!currentRoomId) return;
+    await fbRequest(`rooms/${currentRoomId}`, 'PATCH', { ruleMode: 'dict' });
+    syncRoomNow();
+  });
+
+  document.getElementById('btnRuleAny').addEventListener('click', async () => {
+    if (!currentRoomId) return;
+    await fbRequest(`rooms/${currentRoomId}`, 'PATCH', { ruleMode: 'any' });
+    syncRoomNow();
+  });
+
+  // Кнопка випадкового слова зі словника (оптимальна довжина 4–8 літер)
+  document.getElementById('btnRandomWord').addEventListener('click', () => {
+    showError('');
+    if (!dictionaryLoaded || dictionaryArray.length === 0) {
+      showError('Словник words.txt ще не завантажено або відсутній у репозиторії.');
+      return;
+    }
+    const mediumWords = dictionaryArray.filter(w => w.length >= 4 && w.length <= 8);
+    const pool = mediumWords.length > 0 ? mediumWords : dictionaryArray;
+    const randomWord = pool[Math.floor(Math.random() * pool.length)];
+    document.getElementById('secretWordInput').value = randomWord;
+    showToast(`Обрано слово з ${randomWord.length} літер 🎲`);
+  });
+
   // Створення кімнати
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     unlockAudio();
@@ -1069,6 +1218,7 @@
       await fbRequest(`rooms/${code}`, 'PUT', {
         createdAt: Date.now(),
         status: 'setup',
+        ruleMode: 'dict',
         turn: 'p1',
         winner: null,
         scoredRound: false,
@@ -1189,7 +1339,7 @@
     });
   });
 
-  // Загадування слова
+  // Загадування слова з перевіркою за словником
   document.getElementById('btnLockWord').addEventListener('click', async () => {
     unlockAudio();
     if (!currentRoomId || !myRole) return;
@@ -1198,9 +1348,21 @@
     const cleanWord = sanitizeUkrainianWord(raw);
 
     const letterCount = [...cleanWord].filter(ch => UKR_ALPHABET.includes(ch)).length;
-    if (letterCount < 2) {
-      showError('Слово має містити щонайменше 2 українські літери');
+    if (letterCount < 3) {
+      showError('Слово має містити щонайменше 3 українські літери');
       return;
+    }
+
+    const ruleMode = (latestRoomData && latestRoomData.ruleMode) || 'dict';
+    if (ruleMode === 'dict') {
+      if (!dictionaryLoaded) {
+        showError('Файл словника words.txt не завантажено. Перемкніть правило на «Будь-які слова» або додайте words.txt.');
+        return;
+      }
+      if (!dictionarySet.has(cleanWord)) {
+        showError(`Слова «${cleanWord}» немає у словнику! Введи загальний іменник в однині (напр. КОТИК, ЯБЛУКО) або натисни 🎲`);
+        return;
+      }
     }
 
     const btn = document.getElementById('btnLockWord');
@@ -1236,7 +1398,6 @@
     const p1G = getGuessedLetters(data.p1?.guesses).length;
     const p2G = getGuessedLetters(data.p2?.guesses).length;
 
-    // Якщо це перше завантаження кімнати — просто запам'ятовуємо стан без звуку
     if (prevTracker.roomId !== currentRoomId) {
       prevTracker = {
         roomId: currentRoomId,
@@ -1250,22 +1411,18 @@
 
     let turnChanged = false;
 
-    // 1. Завершення гри (перемога або поразка)
     if (prevTracker.status === 'playing' && data.status === 'finished') {
       if (data.winner === myRole) {
         playGameSound('win');
       } else {
         playGameSound('lose');
       }
-    }
-    // 2. Зробив хід суперник (його кількість спроб збільшилася, а гра ще триває)
-    else if (data.status === 'playing') {
+    } else if (data.status === 'playing') {
       const oppRole = myRole === 'p1' ? 'p2' : 'p1';
       const prevOppG = oppRole === 'p1' ? prevTracker.p1GuessesCount : prevTracker.p2GuessesCount;
       const currOppG = oppRole === 'p1' ? p1G : p2G;
 
       if (currOppG > prevOppG) {
-        // Якщо хід перейшов до нас — суперник промахнувся; якщо залишився у нього — влучив
         if (data.turn === myRole) {
           playGameSound('miss');
         } else {
@@ -1317,6 +1474,14 @@
 
     if (data.status === 'setup') {
       showScreen('screenSetup');
+
+      // Синхронізація кнопок режиму словника
+      const ruleMode = data.ruleMode || 'dict';
+      document.getElementById('btnRuleDict').classList.toggle('active', ruleMode === 'dict');
+      document.getElementById('btnRuleAny').classList.toggle('active', ruleMode === 'any');
+      document.getElementById('secretWordLabel').textContent = ruleMode === 'dict'
+        ? 'Загадай слово зі словника (іменник, однина):'
+        : 'Загадай будь-яке українське слово для суперника:';
 
       const setupSb = document.getElementById('setupScoreboard');
       setupSb.style.display = (p1Score > 0 || p2Score > 0) ? 'flex' : 'none';
@@ -1483,7 +1648,6 @@
     const isHit = oppWord.includes(letter);
     const solved = isWordSolved(oppWord, updatedGuesses);
 
-    // Одразу програємо звук для власного натискання
     if (solved) {
       playGameSound('win');
     } else if (isHit) {
@@ -1514,7 +1678,6 @@
 
       await fbRequest(`rooms/${currentRoomId}`, 'PATCH', roomPatch);
 
-      // Оновлюємо трекер, щоб опитування не дублювало звук власного ходу
       if (myRole === 'p1') prevTracker.p1GuessesCount = updatedGuesses.length;
       else prevTracker.p2GuessesCount = updatedGuesses.length;
       if (solved) prevTracker.status = 'finished';
