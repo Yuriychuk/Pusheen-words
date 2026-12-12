@@ -1186,6 +1186,7 @@
   let latestRoomData = null;
   let isBusy = false;
   let pendingCustomWord = null;
+  let resetGuardUntil = 0;
 
   let prevTracker = {
     roomId: null,
@@ -1220,7 +1221,10 @@
         cache: 'no-store'
       };
       if (body !== null) opts.body = JSON.stringify(body);
-      const res = await fetch(`${DB_URL}/${path}.json`, opts);
+      const url = method === 'GET'
+        ? `${DB_URL}/${path}.json?t=${Date.now()}`
+        : `${DB_URL}/${path}.json`;
+      const res = await fetch(url, opts);
       clearTimeout(timeout);
       if (!res.ok) {
         const errText = await res.text();
@@ -1475,6 +1479,7 @@
 
   async function syncRoomNow() {
     if (!currentRoomId || isBusy) return;
+    if (Date.now() < resetGuardUntil) return;
     try {
       const data = await fbRequest(`rooms/${currentRoomId}`, 'GET');
       if (!data) {
@@ -1572,7 +1577,10 @@
       });
 
       const d = await fbRequest(`rooms/${currentRoomId}`, 'GET');
-      if (d && d.p1 && d.p1.ready && d.p2 && d.p2.ready && d.status === 'setup') {
+      const p1Valid = d && d.p1 && d.p1.ready && d.p1.word && d.p1.word.length >= 3;
+      const p2Valid = d && d.p2 && d.p2.ready && d.p2.word && d.p2.word.length >= 3;
+
+      if (p1Valid && p2Valid && d.status === 'setup') {
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'playing',
           winner: null,
@@ -1689,7 +1697,11 @@
     document.querySelectorAll('.sb-p1-score').forEach(el => el.textContent = p1Score);
     document.querySelectorAll('.sb-p2-score').forEach(el => el.textContent = p2Score);
 
-    if (data.status === 'setup' && me.ready && opp && opp.ready && myRole === 'p1') {
+    const meHasWord = me.word && me.word.length >= 3;
+    const oppHasWord = opp && opp.word && opp.word.length >= 3;
+
+    // Якщо кімната в setup і обидва мають валідні слова та ready — стартуємо бій
+    if (data.status === 'setup' && me.ready && meHasWord && opp && opp.ready && oppHasWord && myRole === 'p1') {
       fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
         status: 'playing',
         winner: null,
@@ -1699,7 +1711,24 @@
       });
     }
 
-    if (data.status === 'setup') {
+    // Захист від стану 0/0: якщо статус playing/finished, але слів немає — повертаємо в setup
+    const brokenPlayingState = (data.status === 'playing' || data.status === 'finished') && (!meHasWord || !oppHasWord);
+
+    if (data.status === 'setup' || brokenPlayingState) {
+      if (brokenPlayingState && myRole === 'p1' && !isBusy) {
+        fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
+          status: 'setup',
+          winner: null,
+          winReason: '',
+          scoredRound: false,
+          lastEvent: '',
+          'p1/word': '',
+          'p1/ready': false,
+          'p1/guesses': {},
+          ...(data.p2 ? { 'p2/word': '', 'p2/ready': false, 'p2/guesses': {} } : {})
+        });
+      }
+
       showScreen('screenSetup');
       document.getElementById('wholeGuessModal').classList.remove('active');
 
@@ -1721,7 +1750,7 @@
       const statusText = document.getElementById('opponentStatusText');
       statusText.textContent = opp ? `${opp.name} у кімнаті!` : 'Чекаємо на другого гравця...';
 
-      if (me.ready) {
+      if (me.ready && meHasWord) {
         document.getElementById('wordFormBlock').style.display = 'none';
         document.getElementById('waitingWordBlock').style.display = 'block';
         document.getElementById('myLockedWordPreview').textContent = me.word;
@@ -1943,7 +1972,6 @@
     const enemyWord = latestRoomData[oppRole]?.word || '';
     const myGuesses = new Set(getGuessedLetters(latestRoomData[myRole]?.guesses));
 
-    // Формуємо підказку з уже відкритих літер
     const mask = [...enemyWord].map(ch => {
       if (!UKR_ALPHABET.includes(ch)) return ch;
       return myGuesses.has(ch) ? ch : '_';
@@ -2011,7 +2039,7 @@
   });
 
   // =========================================================================
-  // НОВИЙ РАУНД ТА ВИХІД
+  // НОВИЙ РАУНД ТА ВИХІД (Атомарне очищення раунду)
   // =========================================================================
   const modal = document.getElementById('confirmModal');
   document.getElementById('btnResetRound').addEventListener('click', () => modal.classList.add('active'));
@@ -2023,32 +2051,57 @@
   });
 
   async function resetRound() {
-    if (!currentRoomId || !latestRoomData) return;
+    if (!currentRoomId || !latestRoomData || isBusy) return;
     isBusy = true;
+    resetGuardUntil = Date.now() + 2500;
     document.getElementById('secretWordInput').value = '';
     const nextStarter = latestRoomData.winner === 'p1' ? 'p2' : 'p1';
 
+    const atomicResetPatch = {
+      status: 'setup',
+      turn: nextStarter,
+      winner: null,
+      winReason: '',
+      scoredRound: false,
+      lastEvent: '',
+      'p1/word': '',
+      'p1/ready': false,
+      'p1/guesses': {}
+    };
+
+    if (latestRoomData.p2) {
+      atomicResetPatch['p2/word'] = '';
+      atomicResetPatch['p2/ready'] = false;
+      atomicResetPatch['p2/guesses'] = {};
+    }
+
     try {
-      await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
-        status: 'setup',
-        turn: nextStarter,
-        winner: null,
-        winReason: '',
-        scoredRound: false,
-        lastEvent: ''
-      });
-      await fbRequest(`rooms/${currentRoomId}/p1`, 'PATCH', { word: '', ready: false, guesses: {} });
-      if (latestRoomData.p2) {
-        await fbRequest(`rooms/${currentRoomId}/p2`, 'PATCH', { word: '', ready: false, guesses: {} });
-      }
+      await fbRequest(`rooms/${currentRoomId}`, 'PATCH', atomicResetPatch);
       prevTracker.status = 'setup';
       prevTracker.p1GuessesCount = 0;
       prevTracker.p2GuessesCount = 0;
+
+      // Одразу оновлюємо локальний інтерфейс без очікування фонового опитування
+      latestRoomData.status = 'setup';
+      latestRoomData.winner = null;
+      latestRoomData.winReason = '';
+      latestRoomData.scoredRound = false;
+      latestRoomData.lastEvent = '';
+      if (latestRoomData.p1) {
+        latestRoomData.p1.word = '';
+        latestRoomData.p1.ready = false;
+        latestRoomData.p1.guesses = {};
+      }
+      if (latestRoomData.p2) {
+        latestRoomData.p2.word = '';
+        latestRoomData.p2.ready = false;
+        latestRoomData.p2.guesses = {};
+      }
+      renderRoomState(latestRoomData);
     } catch (e) {
       showError('Помилка очищення раунду: ' + e.message);
     } finally {
       isBusy = false;
-      syncRoomNow();
     }
   }
 
