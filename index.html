@@ -172,6 +172,7 @@
       background: #FFFDFB;
       outline: none;
       margin-bottom: 12px;
+      user-select: text;
     }
 
     .input-box:focus {
@@ -204,15 +205,16 @@
     }
 
     .btn:disabled {
-      opacity: 0.65;
+      opacity: 0.55;
       cursor: not-allowed;
       transform: none;
-      box-shadow: 0 4px 0 var(--pusheen-dark);
+      box-shadow: 0 3px 0 var(--pusheen-dark);
     }
 
     .btn-pink { background: var(--pusheen-pink); }
     .btn-blue { background: var(--cons-bg); }
     .btn-yellow { background: var(--vowel-bg); }
+    .btn-danger { background: #FFD1D8; color: #8A1C2D; }
     .btn-tg {
       background: #2AABEE;
       color: #FFFFFF;
@@ -528,6 +530,39 @@
       100% { transform: scale(1); }
     }
 
+    .guess-whole-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .btn-blitz {
+      background: linear-gradient(135deg, #FFF1A8 0%, #FFE082 100%);
+      border: 2.5px solid var(--pusheen-dark);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      color: #5C4300;
+      cursor: pointer;
+      box-shadow: 0 2.5px 0 var(--pusheen-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-blitz:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .btn-blitz:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 2px 0 var(--pusheen-dark);
+    }
+
     .misses-line {
       margin-top: 8px;
       padding-top: 6px;
@@ -639,6 +674,12 @@
     }
 
     .winner-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 900; }
+    .winner-reason {
+      font-size: 12px;
+      font-weight: 800;
+      color: #6B5D54;
+      margin-bottom: 6px;
+    }
     .winner-words-summary {
       background: rgba(255, 255, 255, 0.75);
       border: 2px solid rgba(92, 82, 75, 0.25);
@@ -674,8 +715,20 @@
     }
 
     .modal-box h3 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
-    .modal-box p { margin: 0 0 16px; font-size: 14px; font-weight: 700; color: #7A6E65; }
+    .modal-box p { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #7A6E65; line-height: 1.4; }
     .modal-btns { display: flex; gap: 10px; }
+
+    .risk-badge {
+      display: inline-block;
+      background: #FFF0F2;
+      border: 1.5px solid #F28B9E;
+      color: #B8293D;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
 
     .toast {
       position: fixed;
@@ -856,6 +909,7 @@
 
     <div class="winner-card" id="winnerBanner" style="display:none;">
       <h2 id="winnerTitle">🎉 Перемога!</h2>
+      <div class="winner-reason" id="winnerReason"></div>
       <div class="winner-words-summary" id="winnerWordsSummary"></div>
       <button class="btn btn-pink" id="btnPlayAgainWin" type="button">🔄 Новий раунд</button>
     </div>
@@ -869,6 +923,11 @@
         <span id="enemyProgressLabel">0 / 0</span>
       </div>
       <div class="word-slots" id="enemyWordSlots"></div>
+      <div class="guess-whole-wrap" id="guessWholeWrap">
+        <button class="btn-blitz" id="btnOpenWholeGuess" type="button">
+          ⚡ Вгадати слово цілком
+        </button>
+      </div>
     </div>
 
     <div class="board-section my-board">
@@ -927,6 +986,28 @@
     <div class="modal-btns">
       <button class="btn" id="btnCancelCustomWord" type="button">Змінити</button>
       <button class="btn btn-pink" id="btnConfirmCustomWord" type="button">Так, загадати</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Guess Whole Word (All or Nothing) -->
+<div class="modal-backdrop" id="wholeGuessModal">
+  <div class="modal-box">
+    <h3>⚡ Ризик: слово цілком!</h3>
+    <div class="risk-badge">⚠️ Якщо не правильно — миттєва поразка!</div>
+    <p id="wholeGuessHint">Введи слово суперника повністю:</p>
+    <input
+      type="text"
+      id="wholeWordInput"
+      class="input-box"
+      style="text-align:center; text-transform:uppercase; letter-spacing:2px;"
+      placeholder="ТВІЙ ВАРІАНТ"
+      maxlength="14"
+      autocomplete="off"
+    />
+    <div class="modal-btns">
+      <button class="btn" id="btnCancelWholeGuess" type="button">Назад</button>
+      <button class="btn btn-danger" id="btnSubmitWholeGuess" type="button">⚡ Перевірити</button>
     </div>
   </div>
 </div>
@@ -1300,6 +1381,7 @@
         ruleMode: 'kids',
         turn: 'p1',
         winner: null,
+        winReason: '',
         scoredRound: false,
         lastEvent: '',
         p1: {
@@ -1494,6 +1576,7 @@
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'playing',
           winner: null,
+          winReason: '',
           scoredRound: false,
           lastEvent: 'Бій розпочався!'
         });
@@ -1610,6 +1693,7 @@
       fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
         status: 'playing',
         winner: null,
+        winReason: '',
         scoredRound: false,
         lastEvent: 'Бій розпочався!'
       });
@@ -1617,6 +1701,7 @@
 
     if (data.status === 'setup') {
       showScreen('screenSetup');
+      document.getElementById('wholeGuessModal').classList.remove('active');
 
       const ruleMode = data.ruleMode || 'kids';
       document.getElementById('btnRuleKids').classList.toggle('active', ruleMode === 'kids');
@@ -1661,17 +1746,22 @@
     const turnBanner = document.getElementById('turnBanner');
     const winnerBanner = document.getElementById('winnerBanner');
     const eventBar = document.getElementById('lastEventBar');
+    const guessWholeWrap = document.getElementById('guessWholeWrap');
+    const btnBlitz = document.getElementById('btnOpenWholeGuess');
 
     if (data.status === 'finished') {
+      document.getElementById('wholeGuessModal').classList.remove('active');
       turnBanner.style.display = 'none';
+      guessWholeWrap.style.display = 'none';
       eventBar.textContent = '';
       winnerBanner.style.display = 'block';
       const iWon = data.winner === myRole;
       winnerBanner.className = iWon ? 'winner-card' : 'winner-card lost';
       document.getElementById('winnerTitle').textContent = iWon
-        ? '🎉 Ура! Ти відгадав(ла) слово!'
+        ? '🎉 Ура! Перемога у раунді!'
         : `😿 Переміг(ла) ${opp ? opp.name : 'суперник'}!`;
 
+      document.getElementById('winnerReason').textContent = data.winReason || '';
       document.getElementById('winnerWordsSummary').innerHTML = `
         <div>🎯 Слово ${opp ? opp.name : 'суперника'}: <strong>${enemyWord}</strong></div>
         <div>🛡️ Твоє слово: <strong>${myWord}</strong></div>
@@ -1679,6 +1769,8 @@
     } else {
       winnerBanner.style.display = 'none';
       turnBanner.style.display = 'block';
+      guessWholeWrap.style.display = 'block';
+      btnBlitz.disabled = !isMyTurn;
       eventBar.textContent = data.lastEvent || '';
 
       if (isMyTurn) {
@@ -1810,6 +1902,7 @@
       if (solved) {
         roomPatch.status = 'finished';
         roomPatch.winner = myRole;
+        roomPatch.winReason = `${meName} відкрив(ла) усі літери слова!`;
         roomPatch.lastEvent = `🎉 ${meName} відгадав(ла) слово!`;
         if (!latestRoomData.scoredRound) {
           const currentScore = latestRoomData[myRole]?.score || 0;
@@ -1838,6 +1931,88 @@
     }
   }
 
+  // =========================================================================
+  // ВГАДАТИ СЛОВО ЦІЛКОМ (ПЕРЕМОГА АБО ПОРАЗКА)
+  // =========================================================================
+  const wholeGuessModal = document.getElementById('wholeGuessModal');
+  const wholeWordInput = document.getElementById('wholeWordInput');
+
+  document.getElementById('btnOpenWholeGuess').addEventListener('click', () => {
+    if (!latestRoomData || latestRoomData.status !== 'playing' || latestRoomData.turn !== myRole) return;
+    const oppRole = myRole === 'p1' ? 'p2' : 'p1';
+    const enemyWord = latestRoomData[oppRole]?.word || '';
+    const myGuesses = new Set(getGuessedLetters(latestRoomData[myRole]?.guesses));
+
+    // Формуємо підказку з уже відкритих літер
+    const mask = [...enemyWord].map(ch => {
+      if (!UKR_ALPHABET.includes(ch)) return ch;
+      return myGuesses.has(ch) ? ch : '_';
+    }).join(' ');
+
+    document.getElementById('wholeGuessHint').innerHTML =
+      `У слові <strong>${enemyWord.length}</strong> симв.:<br><span style="font-size:16px; letter-spacing:2px; color:#5C524B;">${mask}</span>`;
+    wholeWordInput.value = '';
+    wholeGuessModal.classList.add('active');
+    setTimeout(() => wholeWordInput.focus(), 60);
+  });
+
+  document.getElementById('btnCancelWholeGuess').addEventListener('click', () => {
+    wholeGuessModal.classList.remove('active');
+  });
+
+  document.getElementById('btnSubmitWholeGuess').addEventListener('click', async () => {
+    unlockAudio();
+    if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing' || isBusy) return;
+    if (latestRoomData.turn !== myRole) return;
+
+    const guessClean = sanitizeUkrainianWord(wholeWordInput.value);
+    if (guessClean.length < 3) {
+      showToast('Введи слово повністю!');
+      return;
+    }
+
+    wholeGuessModal.classList.remove('active');
+    isBusy = true;
+
+    const oppRole = myRole === 'p1' ? 'p2' : 'p1';
+    const meName = latestRoomData[myRole]?.name || 'Гравець';
+    const oppWord = latestRoomData[oppRole]?.word || '';
+    const isCorrect = guessClean === oppWord;
+
+    const winnerRole = isCorrect ? myRole : oppRole;
+    playGameSound(isCorrect ? 'win' : 'lose');
+
+    try {
+      const roomPatch = {
+        status: 'finished',
+        winner: winnerRole,
+        winReason: isCorrect
+          ? `⚡ ${meName} ризикнув(ла) і миттєво вгадав(ла) слово «${oppWord}»!`
+          : `💥 ${meName} ризикнув(ла), назвав(ла) «${guessClean}» і помилився(лася)!`,
+        lastEvent: isCorrect
+          ? `⚡ ${meName} вгадав(ла) слово цілком!`
+          : `💥 ${meName} помилився(лася) зі словом «${guessClean}»!`
+      };
+
+      if (!latestRoomData.scoredRound) {
+        const winnerCurrentScore = latestRoomData[winnerRole]?.score || 0;
+        await fbRequest(`rooms/${currentRoomId}/${winnerRole}/score`, 'PUT', winnerCurrentScore + 1);
+        roomPatch.scoredRound = true;
+      }
+
+      await fbRequest(`rooms/${currentRoomId}`, 'PATCH', roomPatch);
+      prevTracker.status = 'finished';
+    } catch (e) {
+      showError('Помилка перевірки слова: ' + e.message);
+    } finally {
+      isBusy = false;
+      syncRoomNow();
+    }
+  });
+
+  // =========================================================================
+  // НОВИЙ РАУНД ТА ВИХІД
+  // =========================================================================
   const modal = document.getElementById('confirmModal');
   document.getElementById('btnResetRound').addEventListener('click', () => modal.classList.add('active'));
   document.getElementById('btnPlayAgainWin').addEventListener('click', () => resetRound());
@@ -1858,6 +2033,7 @@
         status: 'setup',
         turn: nextStarter,
         winner: null,
+        winReason: '',
         scoredRound: false,
         lastEvent: ''
       });
