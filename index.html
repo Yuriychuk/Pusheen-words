@@ -66,7 +66,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 3px dashed #EFE5DC;
@@ -75,18 +75,18 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .pusheen-mini {
-      width: 54px;
-      height: 44px;
+      width: 50px;
+      height: 40px;
       flex-shrink: 0;
     }
 
     .title-box h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       line-height: 1.1;
       color: var(--pusheen-dark);
@@ -94,25 +94,51 @@
 
     .title-box p {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #8C7F76;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-btn {
+      background: #FFF9EB;
+      border: 2.5px solid var(--pusheen-dark);
+      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--pusheen-dark);
+      padding: 0;
+    }
+
+    .sound-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
     }
 
     .room-pill {
       background: #FFF0F3;
       border: 2.5px solid var(--pusheen-pink-dark);
-      border-radius: 14px;
-      padding: 4px 10px;
+      border-radius: 12px;
+      padding: 3px 8px;
       text-align: center;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--pusheen-dark);
     }
 
     .room-pill span {
       display: block;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       letter-spacing: 1px;
       color: #D4536E;
@@ -333,18 +359,48 @@
       gap: 6px;
     }
 
+    /* Turn Banner */
     .turn-banner {
       border-radius: 16px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       text-align: center;
       font-size: 14px;
       font-weight: 900;
       margin-bottom: 12px;
-      border: 2.5px solid var(--pusheen-dark);
+      border: 3px solid var(--pusheen-dark);
+      transition: background 0.2s ease, transform 0.2s ease;
     }
 
-    .turn-banner.my-turn { background: #C8F7DC; color: #115E3B; }
-    .turn-banner.opp-turn { background: #F4EFEA; color: #7A6E65; }
+    .turn-banner.my-turn {
+      background: #C8F7DC;
+      color: #0E4F31;
+      box-shadow: 0 3px 0 #4CC38A;
+    }
+
+    .turn-banner.opp-turn {
+      background: #F4EFEA;
+      color: #7A6E65;
+    }
+
+    .turn-banner.flash {
+      animation: turnFlash 0.45s ease;
+    }
+
+    @keyframes turnFlash {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* Event Feedback Pill */
+    .last-event-bar {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin: -6px 0 10px;
+      min-height: 18px;
+      color: #7A6E65;
+    }
 
     .board-section {
       border: 2.5px solid #E3D5C8;
@@ -381,933 +437,4 @@
       width: 34px;
       height: 42px;
       border-radius: 11px;
-      border: 2.5px solid var(--pusheen-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 900;
-      background: #FFFFFF;
-      box-shadow: 0 3px 0 rgba(92, 82, 75, 0.2);
-    }
-
-    .slot.hidden { background: #DCEEFF; border-color: #5A9BD4; color: #5A9BD4; font-size: 18px; }
-    .slot.revealed { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-text); animation: pop 0.25s ease; }
-    .slot.my-unhit { background: #FFFFFF; color: var(--pusheen-dark); }
-    .slot.my-hit { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-text); }
-    .slot.special-char { width: 24px; background: #F4EFEA; border-color: #C7B9AE; color: var(--pusheen-dark); }
-
-    @keyframes pop {
-      0% { transform: scale(0.75); }
-      70% { transform: scale(1.12); }
-      100% { transform: scale(1); }
-    }
-
-    .misses-line {
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1.5px dashed #EBD5DA;
-      font-size: 12px;
-      font-weight: 800;
-      color: #8C7F76;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .miss-chip {
-      background: var(--miss-bg);
-      border: 1.5px solid var(--miss-border);
-      color: var(--miss-text);
-      border-radius: 7px;
-      padding: 1px 6px;
-      font-size: 12px;
-      font-weight: 900;
-      text-decoration: line-through;
-    }
-
-    .legend {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 8px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .legend-item { display: flex; align-items: center; gap: 5px; }
-    .legend-dot { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid var(--pusheen-dark); }
-
-    .alphabet-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
-    .letter-btn {
-      aspect-ratio: 1 / 1.06;
-      border-radius: 12px;
-      border: 2.5px solid var(--pusheen-dark);
-      font-family: inherit;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      box-shadow: 0 3px 0 rgba(92, 82, 75, 0.25);
-      padding: 0;
-    }
-
-    .letter-btn.vowel { background: var(--vowel-bg); border-color: var(--vowel-border); color: var(--vowel-text); }
-    .letter-btn.consonant { background: var(--cons-bg); border-color: var(--cons-border); color: var(--cons-text); }
-    .letter-btn:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
-    .letter-btn:disabled { cursor: default; }
-
-    .letter-btn.used-hit {
-      background: var(--hit-bg) !important;
-      border-color: var(--hit-border) !important;
-      color: var(--hit-text) !important;
-      box-shadow: none;
-    }
-
-    .letter-btn.used-miss {
-      background: #EFECE9 !important;
-      border-color: #C9C1BA !important;
-      color: #A69D96 !important;
-      box-shadow: none;
-      opacity: 0.72;
-    }
-
-    .letter-btn.used-miss::after {
-      content: "";
-      position: absolute;
-      width: 78%;
-      height: 3px;
-      background: #E05A6D;
-      border-radius: 2px;
-      transform: rotate(-32deg);
-    }
-
-    .game-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      gap: 8px;
-    }
-
-    .winner-card {
-      background: linear-gradient(135deg, #FFF1A8 0%, #FFD6E0 100%);
-      border: 3px solid var(--pusheen-dark);
-      border-radius: 20px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .winner-card h2 { margin: 0 0 4px; font-size: 20px; font-weight: 900; }
-    .winner-card p { margin: 0 0 10px; font-size: 13px; font-weight: 800; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(54, 46, 41, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.active { display: flex; }
-
-    .modal-box {
-      background: #FFF;
-      border: 4px solid var(--pusheen-dark);
-      border-radius: 24px;
-      padding: 20px 16px;
-      max-width: 340px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
-    }
-
-    .modal-box h3 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
-    .modal-box p { margin: 0 0 16px; font-size: 14px; font-weight: 700; color: #7A6E65; }
-    .modal-btns { display: flex; gap: 10px; }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--pusheen-dark);
-      color: #FFF;
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 800;
-      transition: transform 0.25s ease;
-      z-index: 200;
-      white-space: nowrap;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-
-    .error-msg {
-      color: #C93B4E;
-      background: #FFF0F2;
-      border: 2px solid #F28B9E;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 10px;
-      text-align: center;
-      display: none;
-    }
-    .error-msg.visible { display: block; }
-  </style>
-</head>
-<body>
-
-<div class="app">
-  <div class="header">
-    <div class="brand">
-      <svg class="pusheen-mini" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M22 76C14 76 10 66 13 52C16 38 22 25 27 22L31 10L43 20C50 18 68 18 75 20L87 10L91 22C97 26 104 40 106 55C108 69 101 76 90 76H22Z" fill="#B6ADA5" stroke="#5C524B" stroke-width="4.5" stroke-linejoin="round"/>
-        <path d="M53 19V28M60 18V29M67 19V28" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
-        <path d="M96 43H104M98 53H106" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="44" cy="43" r="3.5" fill="#5C524B"/>
-        <circle cx="74" cy="43" r="3.5" fill="#5C524B"/>
-        <ellipse cx="35" cy="49" rx="5" ry="3" fill="#FFB7C5"/>
-        <ellipse cx="83" cy="49" rx="5" ry="3" fill="#FFB7C5"/>
-        <path d="M53 45C53 48 56 49 59 46C62 49 65 48 65 45" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M16 42L26 44M15 50L25 50M102 42L92 44M103 50L93 50" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
-        <path d="M40 75C40 69 48 69 48 75M70 75C70 69 78 69 78 75" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>
-      <div class="title-box">
-        <h1>Морський бій слів</h1>
-        <p>Гра на двох з котиком</p>
-      </div>
-    </div>
-    <div class="room-pill" id="headerRoomBadge" style="display:none;">
-      Кімната
-      <span id="headerRoomCode">----</span>
-    </div>
-  </div>
-
-  <div class="error-msg" id="globalError"></div>
-
-  <!-- SCREEN 1: HOME -->
-  <div class="screen active" id="screenHome">
-    <label class="field-label" for="playerNameInput">Твоє ім'я у грі:</label>
-    <input type="text" id="playerNameInput" class="input-box" placeholder="Наприклад: Саша або Аліса" maxlength="16" />
-
-    <button class="btn btn-pink" id="btnCreateRoom" type="button">
-      🐾 Створити нову гру
-    </button>
-
-    <div class="divider">АБО ПРИЄДНАТИСЯ ЗА КОДОМ</div>
-
-    <div class="join-row">
-      <input type="text" id="roomCodeInput" class="input-box" placeholder="КОД" maxlength="4" />
-      <button class="btn btn-blue" id="btnJoinRoom" type="button">Увійти</button>
-    </div>
-  </div>
-
-  <!-- SCREEN 2: LOBBY & SECRET WORD SETUP -->
-  <div class="screen" id="screenSetup">
-    <div class="scoreboard" id="setupScoreboard" style="display:none;">
-      <div class="score-team">🐱 <span class="sb-p1-name">Гравець 1</span></div>
-      <div class="score-center">🏆 <span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></div>
-      <div class="score-team"><span class="sb-p2-name">Гравець 2</span> 🐾</div>
-    </div>
-
-    <div class="info-card">
-      <div style="font-size:13px; font-weight:800;">Код вашої кімнати:</div>
-      <div class="code-big" id="lobbyRoomCode">----</div>
-      <div style="font-size:12px; font-weight:700; color:#7A6E65;">
-        Надішли посилання в Telegram, щоб грати разом:
-      </div>
-      <div class="share-actions">
-        <a class="btn btn-tg btn-sm" id="btnShareTg" href="#" target="_blank" rel="noopener">
-          ✈️ В Telegram
-        </a>
-        <button class="btn btn-yellow btn-sm" id="btnCopyLink" type="button">
-          📋 Копіювати
-        </button>
-      </div>
-      <div class="status-badge">
-        <span class="dot-pulse"></span>
-        <span id="opponentStatusText">Чекаємо на другого гравця...</span>
-      </div>
-    </div>
-
-    <div id="wordFormBlock">
-      <label class="field-label" for="secretWordInput">
-        Загадай слово для суперника (українською):
-      </label>
-      <input
-        type="text"
-        id="secretWordInput"
-        class="input-box"
-        placeholder="Введи слово (від 2 до 14 літер)"
-        maxlength="14"
-        autocomplete="off"
-      />
-      <button class="btn btn-pink" id="btnLockWord" type="button">
-        🔒 Загадати слово і почати
-      </button>
-    </div>
-
-    <div class="info-card" id="waitingWordBlock" style="display:none; background:#F0FFF6; border-color:#8CE0B3;">
-      <div style="font-size:15px; font-weight:900; color:#115E3B; margin-bottom:4px;">
-        ✅ Твоє слово збережено!
-      </div>
-      <div style="font-size:20px; font-weight:900; letter-spacing:3px; margin:6px 0;" id="myLockedWordPreview"></div>
-      <div style="font-size:13px; font-weight:700; color:#4A7C63;" id="waitingOpponentWordText">
-        Чекаємо, поки суперник загадає своє слово...
-      </div>
-    </div>
-
-    <div style="margin-top:12px; text-align:center;">
-      <button class="btn btn-sm" id="btnLeaveRoomSetup" type="button">🚪 Вийти з кімнати</button>
-    </div>
-  </div>
-
-  <!-- SCREEN 3: BATTLE GAMEPLAY -->
-  <div class="screen" id="screenGame">
-    <div class="scoreboard">
-      <div class="score-team">🐱 <span class="sb-p1-name">Гравець 1</span></div>
-      <div class="score-center">🏆 <span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></div>
-      <div class="score-team"><span class="sb-p2-name">Гравець 2</span> 🐾</div>
-    </div>
-
-    <div class="winner-card" id="winnerBanner" style="display:none;">
-      <h2 id="winnerTitle">🎉 Перемога!</h2>
-      <p id="winnerSubtitle"></p>
-      <button class="btn btn-pink" id="btnPlayAgainWin" type="button">🔄 Новий раунд</button>
-    </div>
-
-    <div class="turn-banner my-turn" id="turnBanner">Твій хід! Натискай на літеру</div>
-
-    <div class="board-section enemy-board">
-      <div class="board-header">
-        <span>🎯 Слово суперника (<strong id="enemyNameLabel">Суперник</strong>)</span>
-        <span id="enemyProgressLabel">0 / 0</span>
-      </div>
-      <div class="word-slots" id="enemyWordSlots"></div>
-    </div>
-
-    <div class="board-section my-board">
-      <div class="board-header">
-        <span>🛡️ Твоє слово (<strong id="myNameLabel">Ти</strong>)</span>
-        <span id="myDamageLabel">Розгадано: 0 / 0</span>
-      </div>
-      <div class="word-slots" id="myWordSlots"></div>
-      <div class="misses-line">
-        <span>Промахи суперника:</span>
-        <span id="enemyMissesList">—</span>
-      </div>
-    </div>
-
-    <div class="legend">
-      <div class="legend-item">
-        <span class="legend-dot" style="background:var(--vowel-bg); border-color:var(--vowel-border);"></span>
-        <span>Голосні</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-dot" style="background:var(--cons-bg); border-color:var(--cons-border);"></span>
-        <span>Приголосні</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-dot" style="background:var(--hit-bg); border-color:var(--hit-border);"></span>
-        <span>Влучив</span>
-      </div>
-    </div>
-
-    <div class="alphabet-grid" id="alphabetGrid"></div>
-
-    <div class="game-footer">
-      <button class="btn btn-sm" id="btnLeaveRoomGame" type="button">🚪 Вийти</button>
-      <button class="btn btn-yellow btn-sm" id="btnResetRound" type="button">🔄 Новий раунд</button>
-    </div>
-  </div>
-</div>
-
-<!-- Confirmation Modal -->
-<div class="modal-backdrop" id="confirmModal">
-  <div class="modal-box">
-    <h3>Почати новий раунд? 🐱</h3>
-    <p>Поточні слова та відмічені літери очистяться, а загальний рахунок перемог збережеться.</p>
-    <div class="modal-btns">
-      <button class="btn" id="btnCancelReset" type="button">Скасувати</button>
-      <button class="btn btn-pink" id="btnConfirmReset" type="button">Так, очистити</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast">Посилання скопійовано!</div>
-
-<script>
-  // Пряма адреса вашої бази Firebase Realtime Database (REST API через HTTPS)
-  const DB_URL = "https://pusheen-words-default-rtdb.europe-west1.firebasedatabase.app";
-
-  const UKR_ALPHABET = [
-    'А','Б','В','Г','Ґ','Д','Е',
-    'Є','Ж','З','И','І','Ї','Й',
-    'К','Л','М','Н','О','П','Р',
-    'С','Т','У','Ф','Х','Ц','Ч',
-    'Ш','Щ','Ь','Ю','Я'
-  ];
-  const VOWELS = new Set(['А','Е','Є','И','І','Ї','О','У','Ю','Я']);
-
-  let pollTimer = null;
-  let currentRoomId = null;
-  let myRole = null;
-  let latestRoomData = null;
-  let isBusy = false;
-
-  let playerId = localStorage.getItem('pusheen_word_pid');
-  if (!playerId) {
-    playerId = 'u_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
-    localStorage.setItem('pusheen_word_pid', playerId);
-  }
-
-  document.getElementById('playerNameInput').value = localStorage.getItem('pusheen_word_name') || '';
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlRoom = urlParams.get('room');
-  if (urlRoom) {
-    document.getElementById('roomCodeInput').value = urlRoom.toUpperCase().slice(0, 4);
-  }
-
-  // Надійний REST-запит із таймаутом 7 секунд
-  async function fbRequest(path, method = 'GET', body = null) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
-    try {
-      const opts = {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        cache: 'no-store'
-      };
-      if (body !== null) opts.body = JSON.stringify(body);
-      const res = await fetch(`${DB_URL}/${path}.json`, opts);
-      clearTimeout(timeout);
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
-      }
-      return await res.json();
-    } catch (err) {
-      clearTimeout(timeout);
-      if (err.name === 'AbortError') {
-        throw new Error('Сервер Firebase не відповідає (таймаут 7 с). Перевір інтернет або вимкни VPN.');
-      }
-      throw err;
-    }
-  }
-
-  function showScreen(screenId) {
-    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-    document.getElementById(screenId).classList.add('active');
-  }
-
-  function showError(msg) {
-    const el = document.getElementById('globalError');
-    if (msg) {
-      el.textContent = msg;
-      el.classList.add('visible');
-    } else {
-      el.textContent = '';
-      el.classList.remove('visible');
-    }
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2400);
-  }
-
-  function generateRoomCode() {
-    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    let code = '';
-    for (let i = 0; i < 4; i++) {
-      code += chars[Math.floor(Math.random() * chars.length)];
-    }
-    return code;
-  }
-
-  function getInviteUrl(roomId) {
-    const base = window.location.origin + window.location.pathname;
-    return `${base}?room=${roomId}`;
-  }
-
-  function sanitizeUkrainianWord(raw) {
-    return raw
-      .toUpperCase()
-      .replace(/[’ʼ`]/g, "'")
-      .replace(/[^А-ЩЬЮЯЄІЇҐ'-]/g, '')
-      .trim();
-  }
-
-  function getGuessedLetters(guessesObj) {
-    if (!guessesObj) return [];
-    return Object.keys(guessesObj);
-  }
-
-  function isWordSolved(word, guessedList) {
-    if (!word) return false;
-    const guessedSet = new Set(guessedList);
-    for (const ch of word) {
-      if (UKR_ALPHABET.includes(ch) && !guessedSet.has(ch)) return false;
-    }
-    return true;
-  }
-
-  // Створення кімнати
-  document.getElementById('btnCreateRoom').addEventListener('click', async () => {
-    showError('');
-    const nameInput = document.getElementById('playerNameInput').value.trim() || 'Гравець 1';
-    localStorage.setItem('pusheen_word_name', nameInput);
-
-    const btn = document.getElementById('btnCreateRoom');
-    const origText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ Створюємо кімнату...';
-
-    try {
-      const code = generateRoomCode();
-      await fbRequest(`rooms/${code}`, 'PUT', {
-        createdAt: Date.now(),
-        status: 'setup',
-        turn: 'p1',
-        winner: null,
-        scoredRound: false,
-        p1: {
-          id: playerId,
-          name: nameInput,
-          word: '',
-          ready: false,
-          guesses: {},
-          score: 0
-        }
-      });
-      connectToRoom(code, 'p1');
-    } catch (e) {
-      showError('Помилка: ' + e.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = origText;
-    }
-  });
-
-  // Вхід у кімнату
-  document.getElementById('btnJoinRoom').addEventListener('click', async () => {
-    showError('');
-    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
-    if (code.length < 4) {
-      showError('Введи 4-значний код кімнати');
-      return;
-    }
-
-    const nameInput = document.getElementById('playerNameInput').value.trim() || 'Гравець 2';
-    localStorage.setItem('pusheen_word_name', nameInput);
-
-    const btn = document.getElementById('btnJoinRoom');
-    const origText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳...';
-
-    try {
-      const data = await fbRequest(`rooms/${code}`, 'GET');
-      if (!data) {
-        showError('Кімнату з кодом ' + code + ' не знайдено');
-        return;
-      }
-
-      if (data.p1 && data.p1.id === playerId) {
-        await fbRequest(`rooms/${code}/p1/name`, 'PUT', nameInput);
-        connectToRoom(code, 'p1');
-      } else if (data.p2 && data.p2.id === playerId) {
-        await fbRequest(`rooms/${code}/p2/name`, 'PUT', nameInput);
-        connectToRoom(code, 'p2');
-      } else if (!data.p2) {
-        await fbRequest(`rooms/${code}/p2`, 'PUT', {
-          id: playerId,
-          name: nameInput,
-          word: '',
-          ready: false,
-          guesses: {},
-          score: 0
-        });
-        connectToRoom(code, 'p2');
-      } else {
-        showError('У цій кімнаті вже грають двоє гравців!');
-      }
-    } catch (e) {
-      showError('Помилка входу: ' + e.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = origText;
-    }
-  });
-
-  function connectToRoom(code, role) {
-    if (pollTimer) clearInterval(pollTimer);
-    currentRoomId = code;
-    myRole = role;
-
-    window.history.replaceState({}, '', `${window.location.pathname}?room=${code}`);
-
-    document.getElementById('headerRoomBadge').style.display = 'block';
-    document.getElementById('headerRoomCode').textContent = code;
-    document.getElementById('lobbyRoomCode').textContent = code;
-
-    const inviteUrl = getInviteUrl(code);
-    const tgText = encodeURIComponent(`Привіт! Зіграймо у «Морський бій слів» з котиком Pusheen 🐱\nКод кімнати: ${code}`);
-    document.getElementById('btnShareTg').href = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${tgText}`;
-
-    syncRoomNow();
-    pollTimer = setInterval(syncRoomNow, 1200);
-  }
-
-  async function syncRoomNow() {
-    if (!currentRoomId || isBusy) return;
-    try {
-      const data = await fbRequest(`rooms/${currentRoomId}`, 'GET');
-      if (!data) {
-        leaveRoom();
-        showError('Кімнату було видалено');
-        return;
-      }
-      latestRoomData = data;
-      renderRoomState(data);
-    } catch (e) {
-      // Тихо ігноруємо поодинокі обриви опитування
-    }
-  }
-
-  document.getElementById('btnCopyLink').addEventListener('click', () => {
-    if (!currentRoomId) return;
-    const url = getInviteUrl(currentRoomId);
-    navigator.clipboard.writeText(url).then(() => {
-      showToast('Посилання скопійовано!');
-    }).catch(() => {
-      showToast('Код кімнати: ' + currentRoomId);
-    });
-  });
-
-  // Загадування слова
-  document.getElementById('btnLockWord').addEventListener('click', async () => {
-    if (!currentRoomId || !myRole) return;
-    showError('');
-    const raw = document.getElementById('secretWordInput').value;
-    const cleanWord = sanitizeUkrainianWord(raw);
-
-    const letterCount = [...cleanWord].filter(ch => UKR_ALPHABET.includes(ch)).length;
-    if (letterCount < 2) {
-      showError('Слово має містити щонайменше 2 українські літери');
-      return;
-    }
-
-    const btn = document.getElementById('btnLockWord');
-    btn.disabled = true;
-    isBusy = true;
-
-    try {
-      await fbRequest(`rooms/${currentRoomId}/${myRole}`, 'PATCH', {
-        word: cleanWord,
-        ready: true,
-        guesses: {}
-      });
-
-      const d = await fbRequest(`rooms/${currentRoomId}`, 'GET');
-      if (d && d.p1 && d.p1.ready && d.p2 && d.p2.ready && d.status === 'setup') {
-        await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
-          status: 'playing',
-          winner: null,
-          scoredRound: false
-        });
-      }
-    } catch (e) {
-      showError('Не вдалося зберегти слово: ' + e.message);
-    } finally {
-      isBusy = false;
-      btn.disabled = false;
-      syncRoomNow();
-    }
-  });
-
-  function renderRoomState(data) {
-    const oppRole = myRole === 'p1' ? 'p2' : 'p1';
-    const me = data[myRole] || { name: 'Ти', word: '', ready: false, guesses: {}, score: 0 };
-    const opp = data[oppRole] || null;
-
-    const p1Name = (data.p1 && data.p1.name) ? data.p1.name : 'Гравець 1';
-    const p2Name = (data.p2 && data.p2.name) ? data.p2.name : 'Очікування...';
-    const p1Score = (data.p1 && typeof data.p1.score === 'number') ? data.p1.score : 0;
-    const p2Score = (data.p2 && typeof data.p2.score === 'number') ? data.p2.score : 0;
-
-    document.querySelectorAll('.sb-p1-name').forEach(el => el.textContent = p1Name);
-    document.querySelectorAll('.sb-p2-name').forEach(el => el.textContent = p2Name);
-    document.querySelectorAll('.sb-p1-score').forEach(el => el.textContent = p1Score);
-    document.querySelectorAll('.sb-p2-score').forEach(el => el.textContent = p2Score);
-
-    if (data.status === 'setup' && me.ready && opp && opp.ready && myRole === 'p1') {
-      fbRequest(`rooms/${currentRoomId}`, 'PATCH', { status: 'playing', winner: null, scoredRound: false });
-    }
-
-    if (data.status === 'setup') {
-      showScreen('screenSetup');
-
-      const setupSb = document.getElementById('setupScoreboard');
-      setupSb.style.display = (p1Score > 0 || p2Score > 0) ? 'flex' : 'none';
-
-      const statusText = document.getElementById('opponentStatusText');
-      statusText.textContent = opp ? `${opp.name} у кімнаті!` : 'Чекаємо на другого гравця...';
-
-      if (me.ready) {
-        document.getElementById('wordFormBlock').style.display = 'none';
-        document.getElementById('waitingWordBlock').style.display = 'block';
-        document.getElementById('myLockedWordPreview').textContent = me.word;
-        document.getElementById('waitingOpponentWordText').textContent = opp
-          ? `Чекаємо, поки ${opp.name} загадає своє слово...`
-          : 'Чекаємо, поки суперник приєднається та загадає слово...';
-      } else {
-        document.getElementById('wordFormBlock').style.display = 'block';
-        document.getElementById('waitingWordBlock').style.display = 'none';
-      }
-      return;
-    }
-
-    showScreen('screenGame');
-
-    const myGuesses = getGuessedLetters(me.guesses);
-    const oppGuesses = opp ? getGuessedLetters(opp.guesses) : [];
-    const enemyWord = opp ? opp.word : '';
-    const myWord = me.word || '';
-    const isMyTurn = data.status === 'playing' && data.turn === myRole;
-
-    const turnBanner = document.getElementById('turnBanner');
-    const winnerBanner = document.getElementById('winnerBanner');
-
-    if (data.status === 'finished') {
-      turnBanner.style.display = 'none';
-      winnerBanner.style.display = 'block';
-      const iWon = data.winner === myRole;
-      document.getElementById('winnerTitle').textContent = iWon
-        ? '🎉 Ура! Ти переміг у раунді!'
-        : `🐱 Переміг(ла) ${opp ? opp.name : 'суперник'}!`;
-      document.getElementById('winnerSubtitle').textContent =
-        `Слово суперника: «${enemyWord}» • Рахунок: ${p1Score} : ${p2Score}`;
-    } else {
-      winnerBanner.style.display = 'none';
-      turnBanner.style.display = 'block';
-      if (isMyTurn) {
-        turnBanner.className = 'turn-banner my-turn';
-        turnBanner.textContent = '🎯 Твій хід! Обирай літеру на абетці';
-      } else {
-        turnBanner.className = 'turn-banner opp-turn';
-        turnBanner.textContent = `⏳ Зараз ходить ${opp ? opp.name : 'суперник'}...`;
-      }
-    }
-
-    document.getElementById('enemyNameLabel').textContent = opp ? opp.name : 'Суперник';
-    const enemySlotsEl = document.getElementById('enemyWordSlots');
-    enemySlotsEl.innerHTML = '';
-
-    const myGuessSet = new Set(myGuesses);
-    let enemyTotalLetters = 0;
-    let enemyRevealedLetters = 0;
-
-    for (const ch of enemyWord) {
-      const slot = document.createElement('div');
-      if (!UKR_ALPHABET.includes(ch)) {
-        slot.className = 'slot special-char';
-        slot.textContent = ch;
-      } else {
-        enemyTotalLetters++;
-        const isRevealed = myGuessSet.has(ch) || data.status === 'finished';
-        if (myGuessSet.has(ch)) enemyRevealedLetters++;
-
-        if (isRevealed) {
-          slot.className = 'slot revealed';
-          slot.textContent = ch;
-        } else {
-          slot.className = 'slot hidden';
-          slot.textContent = '?';
-        }
-      }
-      enemySlotsEl.appendChild(slot);
-    }
-    document.getElementById('enemyProgressLabel').textContent = `${enemyRevealedLetters} / ${enemyTotalLetters}`;
-
-    document.getElementById('myNameLabel').textContent = me.name;
-    const mySlotsEl = document.getElementById('myWordSlots');
-    mySlotsEl.innerHTML = '';
-
-    const oppGuessSet = new Set(oppGuesses);
-    let myTotalLetters = 0;
-    let myHitLetters = 0;
-
-    for (const ch of myWord) {
-      const slot = document.createElement('div');
-      if (!UKR_ALPHABET.includes(ch)) {
-        slot.className = 'slot special-char';
-        slot.textContent = ch;
-      } else {
-        myTotalLetters++;
-        if (oppGuessSet.has(ch)) {
-          myHitLetters++;
-          slot.className = 'slot my-hit';
-        } else {
-          slot.className = 'slot my-unhit';
-        }
-        slot.textContent = ch;
-      }
-      mySlotsEl.appendChild(slot);
-    }
-    document.getElementById('myDamageLabel').textContent = `Розгадано: ${myHitLetters} / ${myTotalLetters}`;
-
-    const myWordSet = new Set([...myWord]);
-    const oppMisses = oppGuesses.filter(letter => !myWordSet.has(letter));
-    const missesEl = document.getElementById('enemyMissesList');
-    missesEl.innerHTML = oppMisses.length === 0
-      ? '<span>немає</span>'
-      : oppMisses.map(l => `<span class="miss-chip">${l}</span>`).join('');
-
-    const gridEl = document.getElementById('alphabetGrid');
-    gridEl.innerHTML = '';
-    const enemyWordSet = new Set([...enemyWord]);
-
-    UKR_ALPHABET.forEach(letter => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isVowel = VOWELS.has(letter);
-      btn.className = 'letter-btn ' + (isVowel ? 'vowel' : 'consonant');
-      btn.textContent = letter;
-
-      const alreadyGuessed = myGuessSet.has(letter);
-      if (alreadyGuessed) {
-        const isHit = enemyWordSet.has(letter);
-        btn.classList.add(isHit ? 'used-hit' : 'used-miss');
-        btn.disabled = true;
-      } else {
-        btn.disabled = !isMyTurn;
-        btn.addEventListener('click', () => makeGuess(letter));
-      }
-
-      gridEl.appendChild(btn);
-    });
-  }
-
-  async function makeGuess(letter) {
-    if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing' || isBusy) return;
-    if (latestRoomData.turn !== myRole) return;
-
-    const oppRole = myRole === 'p1' ? 'p2' : 'p1';
-    const oppWord = latestRoomData[oppRole]?.word || '';
-    const currentGuesses = getGuessedLetters(latestRoomData[myRole]?.guesses);
-    if (currentGuesses.includes(letter)) return;
-
-    isBusy = true;
-    const updatedGuesses = [...currentGuesses, letter];
-    const isHit = oppWord.includes(letter);
-    const solved = isWordSolved(oppWord, updatedGuesses);
-
-    try {
-      await fbRequest(`rooms/${currentRoomId}/${myRole}/guesses/${letter}`, 'PUT', true);
-
-      const roomPatch = {};
-      if (solved) {
-        roomPatch.status = 'finished';
-        roomPatch.winner = myRole;
-        if (!latestRoomData.scoredRound) {
-          const currentScore = latestRoomData[myRole]?.score || 0;
-          await fbRequest(`rooms/${currentRoomId}/${myRole}/score`, 'PUT', currentScore + 1);
-          roomPatch.scoredRound = true;
-        }
-      } else if (!isHit) {
-        roomPatch.turn = oppRole;
-      }
-
-      if (Object.keys(roomPatch).length > 0) {
-        await fbRequest(`rooms/${currentRoomId}`, 'PATCH', roomPatch);
-      }
-    } catch (e) {
-      showError('Помилка ходу: ' + e.message);
-    } finally {
-      isBusy = false;
-      syncRoomNow();
-    }
-  }
-
-  const modal = document.getElementById('confirmModal');
-  document.getElementById('btnResetRound').addEventListener('click', () => modal.classList.add('active'));
-  document.getElementById('btnPlayAgainWin').addEventListener('click', () => resetRound());
-  document.getElementById('btnCancelReset').addEventListener('click', () => modal.classList.remove('active'));
-  document.getElementById('btnConfirmReset').addEventListener('click', () => {
-    modal.classList.remove('active');
-    resetRound();
-  });
-
-  async function resetRound() {
-    if (!currentRoomId || !latestRoomData) return;
-    isBusy = true;
-    document.getElementById('secretWordInput').value = '';
-    const nextStarter = latestRoomData.winner === 'p1' ? 'p2' : 'p1';
-
-    try {
-      await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
-        status: 'setup',
-        turn: nextStarter,
-        winner: null,
-        scoredRound: false
-      });
-      await fbRequest(`rooms/${currentRoomId}/p1`, 'PATCH', { word: '', ready: false, guesses: {} });
-      if (latestRoomData.p2) {
-        await fbRequest(`rooms/${currentRoomId}/p2`, 'PATCH', { word: '', ready: false, guesses: {} });
-      }
-    } catch (e) {
-      showError('Помилка очищення раунду: ' + e.message);
-    } finally {
-      isBusy = false;
-      syncRoomNow();
-    }
-  }
-
-  function leaveRoom() {
-    if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
-    }
-    currentRoomId = null;
-    myRole = null;
-    latestRoomData = null;
-    document.getElementById('headerRoomBadge').style.display = 'none';
-    document.getElementById('secretWordInput').value = '';
-    window.history.replaceState({}, '', window.location.pathname);
-    showScreen('screenHome');
-  }
-
-  document.getElementById('btnLeaveRoomSetup').addEventListener('click', leaveRoom);
-  document.getElementById('btnLeaveRoomGame').addEventListener('click', leaveRoom);
-
-  if (urlRoom) {
-    const code = urlRoom.toUpperCase().slice(0, 4);
-    fbRequest(`rooms/${code}`, 'GET').then(d => {
-      if (!d) return;
-      if (d.p1 && d.p1.id === playerId) connectToRoom(code, 'p1');
-      else if (d.p2 && d.p2.id === playerId) connectToRoom(code, 'p2');
-    }).catch(() => {});
-  }
-</script>
-</body>
-</html>
+      border: 2.5px solid var
