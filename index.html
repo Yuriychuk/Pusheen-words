@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pusheen — Морський бій слів</title>
+  <title>СловоПуш — мурський бій на двох</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +86,7 @@
 
     .title-box h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 900;
       line-height: 1.1;
       color: var(--pusheen-dark);
@@ -727,8 +727,8 @@
         <path d="M40 75C40 69 48 69 48 75M70 75C70 69 78 69 78 75" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
       </svg>
       <div class="title-box">
-        <h1>Морський бій слів</h1>
-        <p>Гра на двох з котиком</p>
+        <h1>СловоПуш</h1>
+        <p>мурський бій на двох</p>
       </div>
     </div>
     <div class="header-controls">
@@ -1200,9 +1200,7 @@
       .trim();
   }
 
-  // Перевірка вільного слова на «читерство» (ААААА, ?????, набори приголосних)
   function validateFreeWordStructure(rawInput, cleanWord) {
-    // Якщо ввели символи поза українським алфавітом (знаки питання, цифри, латиницю)
     const stripped = rawInput.trim().toUpperCase().replace(/[’ʼ`]/g, "'");
     if (/[^А-ЩЬЮЯЄІЇҐ'-]/.test(stripped)) {
       return 'У слові можна використовувати тільки українські літери (без знаків питання та цифр)!';
@@ -1213,12 +1211,10 @@
       return 'Слово має містити щонайменше 3 українські літери.';
     }
 
-    // Заборона 3+ однакових літер підряд (ААААААА)
     if (/(.)\1\1/.test(letters.join(''))) {
       return 'Не можна ставити 3 або більше однакових літер підряд!';
     }
 
-    // Перевірка на мінімальну різноманітність літер (відсікає АБАБАБАБАБ)
     const uniqueCount = new Set(letters).size;
     if (letters.length <= 4 && uniqueCount < 2) {
       return 'Слово не може складатися лише з однієї літери!';
@@ -1227,7 +1223,6 @@
       return 'Занадто мало різних літер — введи справжнє слово!';
     }
 
-    // Обов'язково має бути хоча б 1 голосна і хоча б 1 приголосна
     const hasVowel = letters.some(ch => VOWELS.has(ch));
     const hasConsonant = letters.some(ch => !VOWELS.has(ch) && ch !== 'Ь');
     if (!hasVowel || !hasConsonant) {
@@ -1251,7 +1246,6 @@
     return true;
   }
 
-  // Перемикачі режимів словника
   async function setRoomRuleMode(mode) {
     if (!currentRoomId) return;
     showError('');
@@ -1263,7 +1257,6 @@
   document.getElementById('btnRuleFull').addEventListener('click', () => setRoomRuleMode('full'));
   document.getElementById('btnRuleAny').addEventListener('click', () => setRoomRuleMode('any'));
 
-  // Кнопка випадкового слова 🎲
   document.getElementById('btnRandomWord').addEventListener('click', () => {
     showError('');
     const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
@@ -1288,7 +1281,6 @@
     showToast(`Обрано слово з ${randomWord.length} літер 🎲`);
   });
 
-  // Створення кімнати
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1328,7 +1320,6 @@
     }
   });
 
-  // Вхід у кімнату
   document.getElementById('btnJoinRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1393,7 +1384,7 @@
     document.getElementById('lobbyRoomCode').textContent = code;
 
     const inviteUrl = getInviteUrl(code);
-    const tgText = encodeURIComponent(`Привіт! Зіграймо у «Морський бій слів» з котиком Pusheen 🐱\nКод кімнати: ${code}`);
+    const tgText = encodeURIComponent(`Привіт! Зіграймо у «СловоПуш — мурський бій на двох» 🐱\nКод кімнати: ${code}`);
     document.getElementById('btnShareTg').href = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${tgText}`;
 
     syncRoomNow();
@@ -1426,7 +1417,6 @@
     });
   });
 
-  // Загадування слова
   document.getElementById('btnLockWord').addEventListener('click', async () => {
     unlockAudio();
     if (!currentRoomId || !myRole) return;
@@ -1455,13 +1445,11 @@
         return;
       }
     } else {
-      // Режим «Вільні слова»: перевіряємо структуру від читерства (АААА, ????, набір літер)
       const structErr = validateFreeWordStructure(raw, cleanWord);
       if (structErr) {
         showError(structErr);
         return;
       }
-      // Якщо підключено словник і слова в ньому немає — просимо підтвердження
       const knownInAnyDict = kidsSet.has(cleanWord) || fullSet.has(cleanWord);
       if ((kidsSet.size > 0 || fullSet.size > 0) && !knownInAnyDict) {
         pendingCustomWord = cleanWord;
@@ -1519,7 +1507,6 @@
     }
   }
 
-  // Скасування загаданого слова (кнопка «Змінити слово» до початку гри)
   document.getElementById('btnCancelLockedWord').addEventListener('click', async () => {
     if (!currentRoomId || !myRole || isBusy) return;
     showError('');
