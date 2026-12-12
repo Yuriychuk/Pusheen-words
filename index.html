@@ -60,6 +60,7 @@
       box-shadow: 0 8px 0 rgba(92, 82, 75, 0.16);
       padding: 16px 14px 20px;
       position: relative;
+      overflow: hidden;
     }
 
     .header {
@@ -79,9 +80,20 @@
     }
 
     .pusheen-mini {
-      width: 50px;
-      height: 40px;
+      width: 56px;
+      height: 46px;
       flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .pusheen-mini.bounce {
+      animation: catBounce 0.5s ease;
+    }
+
+    @keyframes catBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-5px) rotate(-4deg); }
+      70% { transform: translateY(-2px) rotate(3deg); }
     }
 
     .title-box h1 {
@@ -142,6 +154,32 @@
       font-weight: 900;
       letter-spacing: 1px;
       color: #D4536E;
+    }
+
+    /* Reaction Popup Banner */
+    .reaction-toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: #FFF9EB;
+      border: 3px solid var(--pusheen-dark);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--pusheen-dark);
+      box-shadow: 0 5px 15px rgba(92, 82, 75, 0.25);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .reaction-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
     }
 
     .screen { display: none; }
@@ -381,7 +419,7 @@
     .word-input-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .word-input-row .input-box {
@@ -396,6 +434,15 @@
       background: var(--vowel-bg);
     }
 
+    .clue-input-box {
+      padding: 9px 12px;
+      font-size: 14px;
+      border-width: 2.5px;
+      margin-bottom: 12px;
+      background: #FFFDF7;
+    }
+
+    /* Series Scoreboard (Best of 3 wins) */
     .scoreboard {
       display: flex;
       align-items: center;
@@ -403,44 +450,66 @@
       background: #FFF9EB;
       border: 2.5px solid #E5C749;
       border-radius: 16px;
-      padding: 7px 12px;
+      padding: 7px 10px;
       margin-bottom: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
     }
 
     .score-team {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 38%;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 36%;
+    }
+
+    .score-team.right {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .score-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .stars-row {
+      font-size: 12px;
+      letter-spacing: 1px;
     }
 
     .score-center {
       background: #FFF;
       border: 2px solid var(--pusheen-dark);
       border-radius: 12px;
-      padding: 2px 10px;
-      font-size: 15px;
+      padding: 3px 9px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--pusheen-dark);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      text-align: center;
+      line-height: 1.15;
     }
 
+    .score-center small {
+      display: block;
+      font-size: 9px;
+      color: #8C7F76;
+    }
+
+    /* Turn Banner & Timer */
     .turn-banner {
       border-radius: 16px;
-      padding: 10px 12px;
+      padding: 9px 12px 11px;
       text-align: center;
       font-size: 14px;
       font-weight: 900;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border: 3px solid var(--pusheen-dark);
       transition: background 0.2s ease, transform 0.2s ease;
+      position: relative;
+      overflow: hidden;
     }
 
     .turn-banner.my-turn {
@@ -464,11 +533,54 @@
       100% { transform: scale(1); }
     }
 
+    .turn-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid var(--pusheen-dark);
+      border-radius: 99px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--pusheen-dark);
+    }
+
+    .timer-pill.warning {
+      background: #FFE0E3;
+      color: #B8293D;
+      border-color: #B8293D;
+      animation: pulse 0.8s infinite;
+    }
+
+    .timer-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(92, 82, 75, 0.14);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #4CC38A;
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    .timer-fill.warn { background: #F5A623; }
+    .timer-fill.danger { background: #E05A6D; }
+
     .last-event-bar {
       text-align: center;
       font-size: 12px;
       font-weight: 800;
-      margin: -6px 0 10px;
+      margin: -4px 0 10px;
       min-height: 18px;
       color: #7A6E65;
     }
@@ -477,7 +589,7 @@
       border: 2.5px solid #E3D5C8;
       border-radius: 20px;
       padding: 10px 10px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       background: #FFFDFB;
     }
 
@@ -495,6 +607,20 @@
     }
 
     .board-header strong { font-size: 13px; color: var(--pusheen-dark); }
+
+    .clue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF9EB;
+      border: 2px dashed #E5C749;
+      border-radius: 10px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #7A5C00;
+      margin: 0 auto 8px;
+    }
 
     .word-slots {
       display: flex;
@@ -587,6 +713,42 @@
       text-decoration: line-through;
     }
 
+    /* Quick Reactions Bar */
+    .reactions-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .react-btn {
+      flex: 1;
+      background: #FAF4EE;
+      border: 2px solid #D9C9BA;
+      border-radius: 12px;
+      padding: 5px 2px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--pusheen-dark);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+      transition: transform 0.08s ease;
+    }
+
+    .react-btn span {
+      font-size: 16px;
+      margin-bottom: 1px;
+    }
+
+    .react-btn:active {
+      transform: scale(0.92);
+      background: var(--pusheen-pink);
+    }
+
     .legend {
       display: flex;
       justify-content: center;
@@ -626,19 +788,32 @@
     .letter-btn:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
     .letter-btn:disabled { cursor: default; }
 
+    /* Вгадана літера: тьмяніша і закреслена зеленим */
     .letter-btn.used-hit {
-      background: var(--hit-bg) !important;
-      border-color: var(--hit-border) !important;
-      color: var(--hit-text) !important;
+      background: #E2F7EB !important;
+      border-color: #9ED9B9 !important;
+      color: #6BA386 !important;
       box-shadow: none;
+      opacity: 0.72;
     }
 
+    .letter-btn.used-hit::after {
+      content: "";
+      position: absolute;
+      width: 78%;
+      height: 3px;
+      background: #38A872;
+      border-radius: 2px;
+      transform: rotate(-32deg);
+    }
+
+    /* Промах: тьмяна і закреслена червоним */
     .letter-btn.used-miss {
       background: #EFECE9 !important;
       border-color: #C9C1BA !important;
       color: #A69D96 !important;
       box-shadow: none;
-      opacity: 0.72;
+      opacity: 0.68;
     }
 
     .letter-btn.used-miss::after {
@@ -669,6 +844,11 @@
       animation: pop 0.35s ease;
     }
 
+    .winner-card.series-champ {
+      background: linear-gradient(135deg, #FFE270 0%, #FFB7C5 50%, #C8F7DC 100%);
+      box-shadow: 0 5px 0 var(--pusheen-dark);
+    }
+
     .winner-card.lost {
       background: linear-gradient(135deg, #E8EEF5 0%, #F5E6EA 100%);
     }
@@ -681,7 +861,7 @@
       margin-bottom: 6px;
     }
     .winner-words-summary {
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.78);
       border: 2px solid rgba(92, 82, 75, 0.25);
       border-radius: 12px;
       padding: 8px 10px;
@@ -765,19 +945,63 @@
 <body>
 
 <div class="app">
+  <!-- Floating Reaction Toast -->
+  <div class="reaction-toast" id="reactionToast"></div>
+
   <div class="header">
     <div class="brand">
-      <svg class="pusheen-mini" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M22 76C14 76 10 66 13 52C16 38 22 25 27 22L31 10L43 20C50 18 68 18 75 20L87 10L91 22C97 26 104 40 106 55C108 69 101 76 90 76H22Z" fill="#B6ADA5" stroke="#5C524B" stroke-width="4.5" stroke-linejoin="round"/>
-        <path d="M53 19V28M60 18V29M67 19V28" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
-        <path d="M96 43H104M98 53H106" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="44" cy="43" r="3.5" fill="#5C524B"/>
-        <circle cx="74" cy="43" r="3.5" fill="#5C524B"/>
-        <ellipse cx="35" cy="49" rx="5" ry="3" fill="#FFB7C5"/>
-        <ellipse cx="83" cy="49" rx="5" ry="3" fill="#FFB7C5"/>
-        <path d="M53 45C53 48 56 49 59 46C62 49 65 48 65 45" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M16 42L26 44M15 50L25 50M102 42L92 44M103 50L93 50" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
-        <path d="M40 75C40 69 48 69 48 75M70 75C70 69 78 69 78 75" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Dynamic Pusheen Mascot with Moods -->
+      <svg class="pusheen-mini" id="pusheenMascot" viewBox="0 0 120 106" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Crown (Visible on Win / Series Champion) -->
+        <g id="catCrown" style="display:none;">
+          <path d="M43 22L47 8L59 17L71 8L75 22H43Z" fill="#FFD43B" stroke="#5C524B" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="47" cy="6" r="2.5" fill="#FF6B8B"/>
+          <circle cx="59" cy="14" r="2.5" fill="#4CC38A"/>
+          <circle cx="71" cy="6" r="2.5" fill="#6FB3EB"/>
+        </g>
+
+        <!-- Body -->
+        <path d="M22 86C14 86 10 76 13 62C16 48 22 35 27 32L31 20L43 30C50 28 68 28 75 30L87 20L91 32C97 36 104 50 106 65C108 79 101 86 90 86H22Z" fill="#B6ADA5" stroke="#5C524B" stroke-width="4.5" stroke-linejoin="round"/>
+        <!-- Stripes -->
+        <path d="M53 29V38M60 28V39M67 29V38" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
+        <path d="M96 53H104M98 63H106" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
+        <!-- Cheeks -->
+        <ellipse cx="35" cy="59" rx="5.5" ry="3.2" fill="#FFB7C5"/>
+        <ellipse cx="83" cy="59" rx="5.5" ry="3.2" fill="#FFB7C5"/>
+        <!-- Whiskers -->
+        <path d="M16 52L26 54M15 60L25 60M102 52L92 54M103 60L93 60" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
+        <!-- Paws -->
+        <path d="M40 85C40 79 48 79 48 85M70 85C70 79 78 79 78 85" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- MOOD 1: NORMAL -->
+        <g id="faceNormal">
+          <circle cx="44" cy="53" r="3.5" fill="#5C524B"/>
+          <circle cx="74" cy="53" r="3.5" fill="#5C524B"/>
+          <path d="M53 55C53 58 56 59 59 56C62 59 65 58 65 55" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- MOOD 2: HAPPY (Hit / Win) -->
+        <g id="faceHappy" style="display:none;">
+          <path d="M39 54C41 49 47 49 49 54" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M69 54C71 49 77 49 79 54" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M53 55C53 58 56 59 59 56C62 59 65 58 65 55" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M55 58C55 63 63 63 63 58" fill="#FF8FA3" stroke="#5C524B" stroke-width="2.5"/>
+        </g>
+
+        <!-- MOOD 3: YAWN (Thinking > 20s) -->
+        <g id="faceYawn" style="display:none;">
+          <path d="M39 53H48" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M70 53H79" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="59" cy="61" rx="5.5" ry="7" fill="#FF8FA3" stroke="#5C524B" stroke-width="3"/>
+          <text x="86" y="34" fill="#7A6E65" font-size="13" font-weight="900">zZ</text>
+        </g>
+
+        <!-- MOOD 4: SAD (Miss / Lose) -->
+        <g id="faceSad" style="display:none;">
+          <path d="M40 50L48 55M48 50L40 55" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M70 50L78 55M78 50L70 55" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M53 60C55 56 63 56 65 60" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
       </svg>
       <div class="title-box">
         <h1>ПушноСлов</h1>
@@ -815,9 +1039,18 @@
   <!-- SCREEN 2: LOBBY & SECRET WORD SETUP -->
   <div class="screen" id="screenSetup">
     <div class="scoreboard" id="setupScoreboard" style="display:none;">
-      <div class="score-team">🐱 <span class="sb-p1-name">Гравець 1</span></div>
-      <div class="score-center">🏆 <span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></div>
-      <div class="score-team"><span class="sb-p2-name">Гравець 2</span> 🐾</div>
+      <div class="score-team">
+        <span class="score-name">🐱 <span class="sb-p1-name">Гравець 1</span></span>
+        <span class="stars-row sb-p1-stars">☆☆☆</span>
+      </div>
+      <div class="score-center">
+        <span><span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></span>
+        <small>до 3 перемог</small>
+      </div>
+      <div class="score-team right">
+        <span class="score-name"><span class="sb-p2-name">Гравець 2</span> 🐾</span>
+        <span class="stars-row sb-p2-stars">☆☆☆</span>
+      </div>
     </div>
 
     <div class="info-card">
@@ -876,6 +1109,19 @@
           🎲
         </button>
       </div>
+
+      <label class="field-label" for="secretClueInput" style="font-size:12px; color:#7A6E65;">
+        💡 Підказка-асоціація (1 слово або смайлик, не обов'язково):
+      </label>
+      <input
+        type="text"
+        id="secretClueInput"
+        class="input-box clue-input-box"
+        placeholder="Наприклад: 🍎 або Їжа або Космос"
+        maxlength="18"
+        autocomplete="off"
+      />
+
       <button class="btn btn-pink" id="btnLockWord" type="button">
         🔒 Загадати слово і почати
       </button>
@@ -886,6 +1132,7 @@
         ✅ Твоє слово збережено!
       </div>
       <div style="font-size:20px; font-weight:900; letter-spacing:3px; margin:6px 0;" id="myLockedWordPreview"></div>
+      <div style="font-size:12px; font-weight:800; color:#7A5C00; margin-bottom:6px;" id="myLockedCluePreview"></div>
       <div style="font-size:13px; font-weight:700; color:#4A7C63; margin-bottom:10px;" id="waitingOpponentWordText">
         Чекаємо, поки суперник загадає своє слово...
       </div>
@@ -902,9 +1149,18 @@
   <!-- SCREEN 3: BATTLE GAMEPLAY -->
   <div class="screen" id="screenGame">
     <div class="scoreboard">
-      <div class="score-team">🐱 <span class="sb-p1-name">Гравець 1</span></div>
-      <div class="score-center">🏆 <span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></div>
-      <div class="score-team"><span class="sb-p2-name">Гравець 2</span> 🐾</div>
+      <div class="score-team">
+        <span class="score-name">🐱 <span class="sb-p1-name">Гравець 1</span></span>
+        <span class="stars-row sb-p1-stars">☆☆☆</span>
+      </div>
+      <div class="score-center">
+        <span><span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></span>
+        <small>до 3 перемог</small>
+      </div>
+      <div class="score-team right">
+        <span class="score-name"><span class="sb-p2-name">Гравець 2</span> 🐾</span>
+        <span class="stars-row sb-p2-stars">☆☆☆</span>
+      </div>
     </div>
 
     <div class="winner-card" id="winnerBanner" style="display:none;">
@@ -914,13 +1170,24 @@
       <button class="btn btn-pink" id="btnPlayAgainWin" type="button">🔄 Новий раунд</button>
     </div>
 
-    <div class="turn-banner my-turn" id="turnBanner">Твій хід! Натискай на літеру</div>
+    <div class="turn-banner my-turn" id="turnBanner">
+      <div class="turn-top-line">
+        <span id="turnText">🎯 ТВІЙ ХІД! Натискай на літеру</span>
+        <span class="timer-pill" id="turnTimerBadge">30 с</span>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" id="turnTimerFill"></div>
+      </div>
+    </div>
     <div class="last-event-bar" id="lastEventBar"></div>
 
     <div class="board-section enemy-board">
       <div class="board-header">
         <span>🎯 Слово суперника (<strong id="enemyNameLabel">Суперник</strong>)</span>
         <span id="enemyProgressLabel">0 / 0</span>
+      </div>
+      <div style="text-align:center;">
+        <div class="clue-pill" id="enemyCluePill" style="display:none;">💡 Підказка: <span id="enemyClueText"></span></div>
       </div>
       <div class="word-slots" id="enemyWordSlots"></div>
       <div class="guess-whole-wrap" id="guessWholeWrap">
@@ -942,6 +1209,15 @@
       </div>
     </div>
 
+    <!-- Quick Reactions Bar -->
+    <div class="reactions-bar">
+      <button type="button" class="react-btn" data-react="😸 Няв!"><span>😸</span>Няв!</button>
+      <button type="button" class="react-btn" data-react="🔥 Ого!"><span>🔥</span>Ого!</button>
+      <button type="button" class="react-btn" data-react="🤔 Думаю..."><span>🤔</span>Думаю</button>
+      <button type="button" class="react-btn" data-react="😈 Хитро!"><span>😈</span>Хитро!</button>
+      <button type="button" class="react-btn" data-react="🙈 Ой!"><span>🙈</span>Ой!</button>
+    </div>
+
     <div class="legend">
       <div class="legend-item">
         <span class="legend-dot" style="background:var(--vowel-bg); border-color:var(--vowel-border);"></span>
@@ -952,8 +1228,8 @@
         <span>Приголосні</span>
       </div>
       <div class="legend-item">
-        <span class="legend-dot" style="background:var(--hit-bg); border-color:var(--hit-border);"></span>
-        <span>Влучив</span>
+        <span class="legend-dot" style="background:#E2F7EB; border-color:#9ED9B9;"></span>
+        <span>Відгадано</span>
       </div>
     </div>
 
@@ -970,7 +1246,7 @@
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal-box">
     <h3>Почати новий раунд? 🐱</h3>
-    <p>Поточні слова та відмічені літери очистяться, а загальний рахунок перемог збережеться.</p>
+    <p>Поточні слова та відмічені літери очистяться, а зірочки серії збережуться.</p>
     <div class="modal-btns">
       <button class="btn" id="btnCancelReset" type="button">Скасувати</button>
       <button class="btn btn-pink" id="btnConfirmReset" type="button">Так, очистити</button>
@@ -1147,6 +1423,12 @@
           [246.94, 0.20, 'sine', 0.22, 0]
         ]);
         break;
+      case 'purr':
+        playToneSequence([
+          [440.00, 0.06, 'sine', 0.12, 0.02],
+          [554.37, 0.09, 'sine', 0.14, 0]
+        ]);
+        break;
       case 'win':
         playToneSequence([
           [523.25, 0.11, 'triangle', 0.25, 0.02],
@@ -1167,9 +1449,44 @@
   }
 
   // =========================================================================
-  // ЛОГІКА ГРИ ТА FIREBASE REST API
+  // ЕМОЦІЇ КОТИКА PUSHEEN У ШАПЦІ
+  // =========================================================================
+  let currentCatMood = 'normal';
+  let moodRevertTimer = null;
+
+  function setCatMood(mood, crown = false, temporaryMs = 0) {
+    if (moodRevertTimer) {
+      clearTimeout(moodRevertTimer);
+      moodRevertTimer = null;
+    }
+
+    currentCatMood = mood;
+    document.getElementById('faceNormal').style.display = mood === 'normal' ? 'block' : 'none';
+    document.getElementById('faceHappy').style.display = mood === 'happy' ? 'block' : 'none';
+    document.getElementById('faceYawn').style.display = mood === 'yawn' ? 'block' : 'none';
+    document.getElementById('faceSad').style.display = mood === 'sad' ? 'block' : 'none';
+    document.getElementById('catCrown').style.display = crown ? 'block' : 'none';
+
+    if (mood === 'happy') {
+      const mascot = document.getElementById('pusheenMascot');
+      mascot.classList.remove('bounce');
+      void mascot.offsetWidth;
+      mascot.classList.add('bounce');
+    }
+
+    if (temporaryMs > 0) {
+      moodRevertTimer = setTimeout(() => {
+        setCatMood('normal', false, 0);
+      }, temporaryMs);
+    }
+  }
+
+  // =========================================================================
+  // ЛОГІКА ГРИ, ТАЙМЕРА ТА FIREBASE REST API
   // =========================================================================
   const DB_URL = "https://pusheen-words-default-rtdb.europe-west1.firebasedatabase.app";
+  const TURN_LIMIT_SEC = 30;
+  const SERIES_TARGET = 3;
 
   const UKR_ALPHABET = [
     'А','Б','В','Г','Ґ','Д','Е',
@@ -1181,12 +1498,17 @@
   const VOWELS = new Set(['А','Е','Є','И','І','Ї','О','У','Ю','Я']);
 
   let pollTimer = null;
+  let turnTickTimer = null;
   let currentRoomId = null;
   let myRole = null;
   let latestRoomData = null;
   let isBusy = false;
   let pendingCustomWord = null;
+  let pendingCustomClue = '';
   let resetGuardUntil = 0;
+  let lastHandledReactionTs = 0;
+  let reactionHideTimer = null;
+  let timeoutClaimedForStartedAt = 0;
 
   let prevTracker = {
     roomId: null,
@@ -1206,9 +1528,7 @@
 
   const urlParams = new URLSearchParams(window.location.search);
   const urlRoom = urlParams.get('room');
-  if (urlRoom) {
-    document.getElementById('roomCodeInput').value = urlRoom.toUpperCase().slice(0, 4);
-  }
+  const savedLastRoom = localStorage.getItem('pusheen_last_room');
 
   async function fbRequest(path, method = 'GET', body = null) {
     const controller = new AbortController();
@@ -1261,6 +1581,16 @@
     t.textContent = msg;
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function showReactionBanner(text) {
+    const el = document.getElementById('reactionToast');
+    el.textContent = text;
+    el.classList.add('visible');
+    if (reactionHideTimer) clearTimeout(reactionHideTimer);
+    reactionHideTimer = setTimeout(() => {
+      el.classList.remove('visible');
+    }, 3500);
   }
 
   function generateRoomCode() {
@@ -1331,6 +1661,12 @@
     return true;
   }
 
+  function renderStars(score) {
+    const s = Math.min(SERIES_TARGET, Math.max(0, score || 0));
+    return '⭐'.repeat(s) + '☆'.repeat(SERIES_TARGET - s);
+  }
+
+  // Перемикачі режимів словника
   async function setRoomRuleMode(mode) {
     if (!currentRoomId) return;
     showError('');
@@ -1342,6 +1678,7 @@
   document.getElementById('btnRuleFull').addEventListener('click', () => setRoomRuleMode('full'));
   document.getElementById('btnRuleAny').addEventListener('click', () => setRoomRuleMode('any'));
 
+  // Кнопка випадкового слова 🎲
   document.getElementById('btnRandomWord').addEventListener('click', () => {
     showError('');
     const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
@@ -1366,6 +1703,7 @@
     showToast(`Обрано слово з ${randomWord.length} літер 🎲`);
   });
 
+  // Створення кімнати
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1384,6 +1722,7 @@
         status: 'setup',
         ruleMode: 'kids',
         turn: 'p1',
+        turnStartedAt: Date.now(),
         winner: null,
         winReason: '',
         scoredRound: false,
@@ -1392,6 +1731,7 @@
           id: playerId,
           name: nameInput,
           word: '',
+          clue: '',
           ready: false,
           guesses: {},
           score: 0
@@ -1406,6 +1746,7 @@
     }
   });
 
+  // Вхід у кімнату
   document.getElementById('btnJoinRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1414,54 +1755,69 @@
       showError('Введи 4-значний код кімнати');
       return;
     }
+    await joinRoomByCode(code, false);
+  });
 
-    const nameInput = document.getElementById('playerNameInput').value.trim() || 'Гравець 2';
+  async function joinRoomByCode(code, isAuto = false) {
+    const savedName = localStorage.getItem('pusheen_word_name') || '';
+    const inputName = document.getElementById('playerNameInput').value.trim();
+    const nameInput = inputName || savedName || 'Гравець 2';
     localStorage.setItem('pusheen_word_name', nameInput);
 
     const btn = document.getElementById('btnJoinRoom');
-    const origText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳...';
+    if (!isAuto) {
+      btn.disabled = true;
+      btn.textContent = '⏳...';
+    }
 
     try {
       const data = await fbRequest(`rooms/${code}`, 'GET');
       if (!data) {
-        showError('Кімнату з кодом ' + code + ' не знайдено');
+        if (!isAuto) showError('Кімнату з кодом ' + code + ' не знайдено');
+        localStorage.removeItem('pusheen_last_room');
         return;
       }
 
       if (data.p1 && data.p1.id === playerId) {
-        await fbRequest(`rooms/${code}/p1/name`, 'PUT', nameInput);
+        if (inputName) await fbRequest(`rooms/${code}/p1/name`, 'PUT', inputName);
         connectToRoom(code, 'p1');
       } else if (data.p2 && data.p2.id === playerId) {
-        await fbRequest(`rooms/${code}/p2/name`, 'PUT', nameInput);
+        if (inputName) await fbRequest(`rooms/${code}/p2/name`, 'PUT', inputName);
         connectToRoom(code, 'p2');
       } else if (!data.p2) {
         await fbRequest(`rooms/${code}/p2`, 'PUT', {
           id: playerId,
           name: nameInput,
           word: '',
+          clue: '',
           ready: false,
           guesses: {},
           score: 0
         });
         connectToRoom(code, 'p2');
-      } else {
+      } else if (!isAuto) {
         showError('У цій кімнаті вже грають двоє гравців!');
       }
     } catch (e) {
-      showError('Помилка входу: ' + e.message);
+      if (!isAuto) showError('Помилка входу: ' + e.message);
     } finally {
-      btn.disabled = false;
-      btn.textContent = origText;
+      if (!isAuto) {
+        btn.disabled = false;
+        btn.textContent = 'Увійти';
+      }
     }
-  });
+  }
 
   function connectToRoom(code, role) {
     if (pollTimer) clearInterval(pollTimer);
+    if (turnTickTimer) clearInterval(turnTickTimer);
+
     currentRoomId = code;
     myRole = role;
+    localStorage.setItem('pusheen_last_room', code);
     prevTracker = { roomId: null, status: null, turn: null, p1GuessesCount: 0, p2GuessesCount: 0 };
+    lastHandledReactionTs = Date.now();
+    setCatMood('normal', false, 0);
 
     window.history.replaceState({}, '', `${window.location.pathname}?room=${code}`);
 
@@ -1475,7 +1831,93 @@
 
     syncRoomNow();
     pollTimer = setInterval(syncRoomNow, 1100);
+    turnTickTimer = setInterval(updateTurnTimerUI, 250);
   }
+
+  // =========================================================================
+  // ТАЙМЕР НА ХІД (30 СЕКУНД + ПОЗІХАННЯ КОТИКА ПІСЛЯ 20 СЕКУНДИ)
+  // =========================================================================
+  async function updateTurnTimerUI() {
+    if (!latestRoomData || latestRoomData.status !== 'playing' || !currentRoomId) return;
+
+    const startedAt = latestRoomData.turnStartedAt || Date.now();
+    const elapsedSec = Math.max(0, (Date.now() - startedAt) / 1000);
+    const remaining = Math.max(0, TURN_LIMIT_SEC - elapsedSec);
+    const ceilSec = Math.ceil(remaining);
+    const pct = Math.max(0, Math.min(100, (remaining / TURN_LIMIT_SEC) * 100));
+
+    const badge = document.getElementById('turnTimerBadge');
+    const fill = document.getElementById('turnTimerFill');
+
+    badge.textContent = `${ceilSec} с`;
+    fill.style.width = `${pct}%`;
+
+    if (ceilSec <= 10) {
+      badge.classList.add('warning');
+      fill.className = 'timer-fill danger';
+      // Котик починає позіхати, якщо хід триває понад 20 секунд
+      if (currentCatMood !== 'yawn') {
+        setCatMood('yawn', false, 0);
+      }
+    } else if (ceilSec <= 18) {
+      badge.classList.remove('warning');
+      fill.className = 'timer-fill warn';
+    } else {
+      badge.classList.remove('warning');
+      fill.className = 'timer-fill';
+      if (currentCatMood === 'yawn') {
+        setCatMood('normal', false, 0);
+      }
+    }
+
+    // Після 30-ї секунди хід автоматично переходить супернику
+    if (remaining <= 0 && !isBusy && timeoutClaimedForStartedAt !== startedAt) {
+      timeoutClaimedForStartedAt = startedAt;
+      const activeTurnRole = latestRoomData.turn || 'p1';
+      const nextTurnRole = activeTurnRole === 'p1' ? 'p2' : 'p1';
+      const timedOutName = latestRoomData[activeTurnRole]?.name || 'Гравець';
+
+      isBusy = true;
+      try {
+        await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
+          turn: nextTurnRole,
+          turnStartedAt: Date.now(),
+          lastEvent: `⏰ Час вийшов (${timedOutName}) — перехід ходу!`
+        });
+        playGameSound('miss');
+        setCatMood('sad', false, 2000);
+      } catch (e) {
+        timeoutClaimedForStartedAt = 0;
+      } finally {
+        isBusy = false;
+        syncRoomNow();
+      }
+    }
+  }
+
+  // =========================================================================
+  // ШВИДКІ РЕАКЦІЇ-СТІКЕРИ
+  // =========================================================================
+  document.querySelectorAll('.react-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      unlockAudio();
+      if (!currentRoomId || !myRole || !latestRoomData) return;
+      const text = btn.getAttribute('data-react');
+      const myName = latestRoomData[myRole]?.name || 'Гравець';
+
+      playGameSound('purr');
+      showReactionBanner(`Ти: ${text}`);
+
+      try {
+        await fbRequest(`rooms/${currentRoomId}/reaction`, 'PUT', {
+          from: myRole,
+          name: myName,
+          text: text,
+          ts: Date.now()
+        });
+      } catch (e) {}
+    });
+  });
 
   async function syncRoomNow() {
     if (!currentRoomId || isBusy) return;
@@ -1489,9 +1931,7 @@
       }
       latestRoomData = data;
       renderRoomState(data);
-    } catch (e) {
-      // Ігноруємо поодинокі обриви фонового опитування
-    }
+    } catch (e) {}
   }
 
   document.getElementById('btnCopyLink').addEventListener('click', () => {
@@ -1504,12 +1944,14 @@
     });
   });
 
+  // Загадування слова + підказки
   document.getElementById('btnLockWord').addEventListener('click', async () => {
     unlockAudio();
     if (!currentRoomId || !myRole) return;
     showError('');
     const raw = document.getElementById('secretWordInput').value;
     const cleanWord = sanitizeUkrainianWord(raw);
+    const cleanClue = document.getElementById('secretClueInput').value.trim().slice(0, 18);
 
     const ruleMode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
 
@@ -1540,6 +1982,7 @@
       const knownInAnyDict = kidsSet.has(cleanWord) || fullSet.has(cleanWord);
       if ((kidsSet.size > 0 || fullSet.size > 0) && !knownInAnyDict) {
         pendingCustomWord = cleanWord;
+        pendingCustomClue = cleanClue;
         document.getElementById('customWordModalText').textContent =
           `Слова «${cleanWord}» немає у словнику. Ти впевнений(а), що це справжнє слово (наприклад, ім'я або множина)?`;
         document.getElementById('customWordModal').classList.add('active');
@@ -1547,11 +1990,12 @@
       }
     }
 
-    await commitLockedWord(cleanWord);
+    await commitLockedWord(cleanWord, cleanClue);
   });
 
   document.getElementById('btnCancelCustomWord').addEventListener('click', () => {
     pendingCustomWord = null;
+    pendingCustomClue = '';
     document.getElementById('customWordModal').classList.remove('active');
   });
 
@@ -1559,12 +2003,14 @@
     document.getElementById('customWordModal').classList.remove('active');
     if (pendingCustomWord) {
       const w = pendingCustomWord;
+      const c = pendingCustomClue;
       pendingCustomWord = null;
-      await commitLockedWord(w);
+      pendingCustomClue = '';
+      await commitLockedWord(w, c);
     }
   });
 
-  async function commitLockedWord(cleanWord) {
+  async function commitLockedWord(cleanWord, cleanClue) {
     const btn = document.getElementById('btnLockWord');
     btn.disabled = true;
     isBusy = true;
@@ -1572,6 +2018,7 @@
     try {
       await fbRequest(`rooms/${currentRoomId}/${myRole}`, 'PATCH', {
         word: cleanWord,
+        clue: cleanClue,
         ready: true,
         guesses: {}
       });
@@ -1583,6 +2030,7 @@
       if (p1Valid && p2Valid && d.status === 'setup') {
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'playing',
+          turnStartedAt: Date.now(),
           winner: null,
           winReason: '',
           scoredRound: false,
@@ -1614,8 +2062,9 @@
       await fbRequest(`rooms/${currentRoomId}/${myRole}`, 'PATCH', {
         ready: false
       });
-      if (d && d[myRole] && d[myRole].word) {
-        document.getElementById('secretWordInput').value = d[myRole].word;
+      if (d && d[myRole]) {
+        if (d[myRole].word) document.getElementById('secretWordInput').value = d[myRole].word;
+        if (d[myRole].clue) document.getElementById('secretClueInput').value = d[myRole].clue;
       }
       showToast('Можеш вибрати інше слово ✏️');
     } catch (e) {
@@ -1628,6 +2077,15 @@
   });
 
   function checkAndPlaySoundEvents(data) {
+    // Перевірка нових реакцій від суперника
+    if (data.reaction && data.reaction.ts && data.reaction.ts > lastHandledReactionTs) {
+      lastHandledReactionTs = data.reaction.ts;
+      if (data.reaction.from !== myRole) {
+        playGameSound('purr');
+        showReactionBanner(`${data.reaction.name}: ${data.reaction.text}`);
+      }
+    }
+
     const p1G = getGuessedLetters(data.p1?.guesses).length;
     const p2G = getGuessedLetters(data.p2?.guesses).length;
 
@@ -1647,8 +2105,10 @@
     if (prevTracker.status === 'playing' && data.status === 'finished') {
       if (data.winner === myRole) {
         playGameSound('win');
+        setCatMood('happy', true, 0);
       } else {
         playGameSound('lose');
+        setCatMood('sad', false, 0);
       }
     } else if (data.status === 'playing') {
       const oppRole = myRole === 'p1' ? 'p2' : 'p1';
@@ -1666,6 +2126,7 @@
 
     if (prevTracker.turn !== data.turn && data.status === 'playing') {
       turnChanged = true;
+      if (currentCatMood === 'yawn') setCatMood('normal', false, 0);
     }
 
     prevTracker = {
@@ -1684,7 +2145,7 @@
     updateDictBadge();
 
     const oppRole = myRole === 'p1' ? 'p2' : 'p1';
-    const me = data[myRole] || { name: 'Ти', word: '', ready: false, guesses: {}, score: 0 };
+    const me = data[myRole] || { name: 'Ти', word: '', clue: '', ready: false, guesses: {}, score: 0 };
     const opp = data[oppRole] || null;
 
     const p1Name = (data.p1 && data.p1.name) ? data.p1.name : 'Гравець 1';
@@ -1696,14 +2157,16 @@
     document.querySelectorAll('.sb-p2-name').forEach(el => el.textContent = p2Name);
     document.querySelectorAll('.sb-p1-score').forEach(el => el.textContent = p1Score);
     document.querySelectorAll('.sb-p2-score').forEach(el => el.textContent = p2Score);
+    document.querySelectorAll('.sb-p1-stars').forEach(el => el.textContent = renderStars(p1Score));
+    document.querySelectorAll('.sb-p2-stars').forEach(el => el.textContent = renderStars(p2Score));
 
     const meHasWord = me.word && me.word.length >= 3;
     const oppHasWord = opp && opp.word && opp.word.length >= 3;
 
-    // Якщо кімната в setup і обидва мають валідні слова та ready — стартуємо бій
     if (data.status === 'setup' && me.ready && meHasWord && opp && opp.ready && oppHasWord && myRole === 'p1') {
       fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
         status: 'playing',
+        turnStartedAt: Date.now(),
         winner: null,
         winReason: '',
         scoredRound: false,
@@ -1711,7 +2174,6 @@
       });
     }
 
-    // Захист від стану 0/0: якщо статус playing/finished, але слів немає — повертаємо в setup
     const brokenPlayingState = (data.status === 'playing' || data.status === 'finished') && (!meHasWord || !oppHasWord);
 
     if (data.status === 'setup' || brokenPlayingState) {
@@ -1723,12 +2185,14 @@
           scoredRound: false,
           lastEvent: '',
           'p1/word': '',
+          'p1/clue': '',
           'p1/ready': false,
           'p1/guesses': {},
-          ...(data.p2 ? { 'p2/word': '', 'p2/ready': false, 'p2/guesses': {} } : {})
+          ...(data.p2 ? { 'p2/word': '', 'p2/clue': '', 'p2/ready': false, 'p2/guesses': {} } : {})
         });
       }
 
+      if (currentCatMood !== 'normal') setCatMood('normal', false, 0);
       showScreen('screenSetup');
       document.getElementById('wholeGuessModal').classList.remove('active');
 
@@ -1754,6 +2218,7 @@
         document.getElementById('wordFormBlock').style.display = 'none';
         document.getElementById('waitingWordBlock').style.display = 'block';
         document.getElementById('myLockedWordPreview').textContent = me.word;
+        document.getElementById('myLockedCluePreview').textContent = me.clue ? `💡 Підказка: ${me.clue}` : '';
         document.getElementById('waitingOpponentWordText').textContent = opp
           ? `Чекаємо, поки ${opp.name} загадає своє слово...`
           : 'Чекаємо, поки суперник приєднається та загадає слово...';
@@ -1769,14 +2234,17 @@
     const myGuesses = getGuessedLetters(me.guesses);
     const oppGuesses = opp ? getGuessedLetters(opp.guesses) : [];
     const enemyWord = opp ? opp.word : '';
+    const enemyClue = opp ? (opp.clue || '') : '';
     const myWord = me.word || '';
     const isMyTurn = data.status === 'playing' && data.turn === myRole;
 
     const turnBanner = document.getElementById('turnBanner');
+    const turnText = document.getElementById('turnText');
     const winnerBanner = document.getElementById('winnerBanner');
     const eventBar = document.getElementById('lastEventBar');
     const guessWholeWrap = document.getElementById('guessWholeWrap');
     const btnBlitz = document.getElementById('btnOpenWholeGuess');
+    const btnPlayAgain = document.getElementById('btnPlayAgainWin');
 
     if (data.status === 'finished') {
       document.getElementById('wholeGuessModal').classList.remove('active');
@@ -1784,11 +2252,25 @@
       guessWholeWrap.style.display = 'none';
       eventBar.textContent = '';
       winnerBanner.style.display = 'block';
+
       const iWon = data.winner === myRole;
-      winnerBanner.className = iWon ? 'winner-card' : 'winner-card lost';
-      document.getElementById('winnerTitle').textContent = iWon
-        ? '🎉 Ура! Перемога у раунді!'
-        : `😿 Переміг(ла) ${opp ? opp.name : 'суперник'}!`;
+      const seriesChampion = (p1Score >= SERIES_TARGET) || (p2Score >= SERIES_TARGET);
+
+      setCatMood(iWon ? 'happy' : 'sad', iWon, 0);
+
+      if (seriesChampion) {
+        winnerBanner.className = iWon ? 'winner-card series-champ' : 'winner-card lost';
+        document.getElementById('winnerTitle').textContent = iWon
+          ? '🏆 ЧЕМПІОН СЕРІЇ (3 зірочки)!'
+          : `👑 ${opp ? opp.name : 'Суперник'} виграв(ла) серію!`;
+        btnPlayAgain.textContent = '🏆 Нова серія (0 : 0)';
+      } else {
+        winnerBanner.className = iWon ? 'winner-card' : 'winner-card lost';
+        document.getElementById('winnerTitle').textContent = iWon
+          ? '🎉 Ура! Перемога у раунді!'
+          : `😿 Переміг(ла) ${opp ? opp.name : 'суперник'}!`;
+        btnPlayAgain.textContent = '🔄 Наступний раунд';
+      }
 
       document.getElementById('winnerReason').textContent = data.winReason || '';
       document.getElementById('winnerWordsSummary').innerHTML = `
@@ -1804,14 +2286,24 @@
 
       if (isMyTurn) {
         turnBanner.className = 'turn-banner my-turn' + (turnChanged ? ' flash' : '');
-        turnBanner.textContent = '🎯 ТВІЙ ХІД! Натискай на літеру';
+        turnText.textContent = '🎯 ТВІЙ ХІД! Натискай на літеру';
       } else {
         turnBanner.className = 'turn-banner opp-turn' + (turnChanged ? ' flash' : '');
-        turnBanner.textContent = `⏳ ХІД СУПЕРНИКА (${opp ? opp.name : '...'})`;
+        turnText.textContent = `⏳ ХІД СУПЕРНИКА (${opp ? opp.name : '...'})`;
       }
+      updateTurnTimerUI();
     }
 
+    // Блок слова суперника + підказка
     document.getElementById('enemyNameLabel').textContent = opp ? opp.name : 'Суперник';
+    const cluePill = document.getElementById('enemyCluePill');
+    if (enemyClue) {
+      cluePill.style.display = 'inline-flex';
+      document.getElementById('enemyClueText').textContent = enemyClue;
+    } else {
+      cluePill.style.display = 'none';
+    }
+
     const enemySlotsEl = document.getElementById('enemyWordSlots');
     enemySlotsEl.innerHTML = '';
 
@@ -1841,6 +2333,7 @@
     }
     document.getElementById('enemyProgressLabel').textContent = `${enemyRevealedLetters} / ${enemyTotalLetters}`;
 
+    // Блок твого слова
     document.getElementById('myNameLabel').textContent = me.name;
     const mySlotsEl = document.getElementById('myWordSlots');
     mySlotsEl.innerHTML = '';
@@ -1875,6 +2368,7 @@
       ? '<span>немає</span>'
       : oppMisses.map(l => `<span class="miss-chip">${l}</span>`).join('');
 
+    // Абетка (вгадані літери тепер теж закреслюються та стають тьмяними)
     const gridEl = document.getElementById('alphabetGrid');
     gridEl.innerHTML = '';
     const enemyWordSet = new Set([...enemyWord]);
@@ -1918,16 +2412,22 @@
 
     if (solved) {
       playGameSound('win');
+      setCatMood('happy', true, 0);
     } else if (isHit) {
       playGameSound('hit');
+      setCatMood('happy', false, 1800);
     } else {
       playGameSound('miss');
+      setCatMood('sad', false, 1800);
     }
 
     try {
       await fbRequest(`rooms/${currentRoomId}/${myRole}/guesses/${letter}`, 'PUT', true);
 
-      const roomPatch = {};
+      const roomPatch = {
+        turnStartedAt: Date.now()
+      };
+
       if (solved) {
         roomPatch.status = 'finished';
         roomPatch.winner = myRole;
@@ -2009,6 +2509,7 @@
 
     const winnerRole = isCorrect ? myRole : oppRole;
     playGameSound(isCorrect ? 'win' : 'lose');
+    setCatMood(isCorrect ? 'happy' : 'sad', isCorrect, 0);
 
     try {
       const roomPatch = {
@@ -2039,7 +2540,7 @@
   });
 
   // =========================================================================
-  // НОВИЙ РАУНД ТА ВИХІД (Атомарне очищення раунду)
+  // НОВИЙ РАУНД / НОВА СЕРІЯ ТА ВИХІД
   // =========================================================================
   const modal = document.getElementById('confirmModal');
   document.getElementById('btnResetRound').addEventListener('click', () => modal.classList.add('active'));
@@ -2055,24 +2556,39 @@
     isBusy = true;
     resetGuardUntil = Date.now() + 2500;
     document.getElementById('secretWordInput').value = '';
+    document.getElementById('secretClueInput').value = '';
     const nextStarter = latestRoomData.winner === 'p1' ? 'p2' : 'p1';
+
+    const p1Score = latestRoomData.p1?.score || 0;
+    const p2Score = latestRoomData.p2?.score || 0;
+    const isSeriesEnd = (p1Score >= SERIES_TARGET) || (p2Score >= SERIES_TARGET);
 
     const atomicResetPatch = {
       status: 'setup',
       turn: nextStarter,
+      turnStartedAt: Date.now(),
       winner: null,
       winReason: '',
       scoredRound: false,
       lastEvent: '',
       'p1/word': '',
+      'p1/clue': '',
       'p1/ready': false,
       'p1/guesses': {}
     };
 
+    if (isSeriesEnd) {
+      atomicResetPatch['p1/score'] = 0;
+    }
+
     if (latestRoomData.p2) {
       atomicResetPatch['p2/word'] = '';
+      atomicResetPatch['p2/clue'] = '';
       atomicResetPatch['p2/ready'] = false;
       atomicResetPatch['p2/guesses'] = {};
+      if (isSeriesEnd) {
+        atomicResetPatch['p2/score'] = 0;
+      }
     }
 
     try {
@@ -2080,8 +2596,8 @@
       prevTracker.status = 'setup';
       prevTracker.p1GuessesCount = 0;
       prevTracker.p2GuessesCount = 0;
+      setCatMood('normal', false, 0);
 
-      // Одразу оновлюємо локальний інтерфейс без очікування фонового опитування
       latestRoomData.status = 'setup';
       latestRoomData.winner = null;
       latestRoomData.winReason = '';
@@ -2089,13 +2605,17 @@
       latestRoomData.lastEvent = '';
       if (latestRoomData.p1) {
         latestRoomData.p1.word = '';
+        latestRoomData.p1.clue = '';
         latestRoomData.p1.ready = false;
         latestRoomData.p1.guesses = {};
+        if (isSeriesEnd) latestRoomData.p1.score = 0;
       }
       if (latestRoomData.p2) {
         latestRoomData.p2.word = '';
+        latestRoomData.p2.clue = '';
         latestRoomData.p2.ready = false;
         latestRoomData.p2.guesses = {};
+        if (isSeriesEnd) latestRoomData.p2.score = 0;
       }
       renderRoomState(latestRoomData);
     } catch (e) {
@@ -2110,11 +2630,18 @@
       clearInterval(pollTimer);
       pollTimer = null;
     }
+    if (turnTickTimer) {
+      clearInterval(turnTickTimer);
+      turnTickTimer = null;
+    }
     currentRoomId = null;
     myRole = null;
     latestRoomData = null;
+    localStorage.removeItem('pusheen_last_room');
+    setCatMood('normal', false, 0);
     document.getElementById('headerRoomBadge').style.display = 'none';
     document.getElementById('secretWordInput').value = '';
+    document.getElementById('secretClueInput').value = '';
     window.history.replaceState({}, '', window.location.pathname);
     showScreen('screenHome');
   }
@@ -2122,14 +2649,20 @@
   document.getElementById('btnLeaveRoomSetup').addEventListener('click', leaveRoom);
   document.getElementById('btnLeaveRoomGame').addEventListener('click', leaveRoom);
 
-  if (urlRoom) {
-    const code = urlRoom.toUpperCase().slice(0, 4);
-    fbRequest(`rooms/${code}`, 'GET').then(d => {
-      if (!d) return;
-      if (d.p1 && d.p1.id === playerId) connectToRoom(code, 'p1');
-      else if (d.p2 && d.p2.id === playerId) connectToRoom(code, 'p2');
-    }).catch(() => {});
-  }
+  // =========================================================================
+  // АВТОМАТИЧНЕ ПІДКЛЮЧЕННЯ БЕЗ ПОВТОРНОГО ВВЕДЕННЯ ІМЕНІ ТА КОДУ
+  // =========================================================================
+  (async function autoReconnect() {
+    const targetCode = urlRoom
+      ? urlRoom.toUpperCase().slice(0, 4)
+      : (savedLastRoom ? savedLastRoom.toUpperCase().slice(0, 4) : null);
+
+    if (!targetCode) return;
+    document.getElementById('roomCodeInput').value = targetCode;
+
+    // Якщо відкрито посилання з ?room=XXXX або є збережена остання кімната — одразу входимо
+    await joinRoomByCode(targetCode, !urlRoom);
+  })();
 </script>
 </body>
 </html>
