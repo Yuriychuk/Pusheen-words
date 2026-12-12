@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>СловоПуш — мурський бій на двох</title>
+  <title>ПушноСлов — мурський бій на двох</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -727,7 +727,7 @@
         <path d="M40 75C40 69 48 69 48 75M70 75C70 69 78 69 78 75" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
       </svg>
       <div class="title-box">
-        <h1>СловоПуш</h1>
+        <h1>ПушноСлов</h1>
         <p>мурський бій на двох</p>
       </div>
     </div>
@@ -795,7 +795,7 @@
       </div>
       <div class="rule-toggle">
         <button type="button" class="rule-opt active" id="btnRuleKids">
-          🐱 Дитячий (8+)
+          🐱 Дитячий
         </button>
         <button type="button" class="rule-opt" id="btnRuleFull">
           📖 Повний словник
@@ -987,7 +987,7 @@
         ? `📖 ${fullArray.length.toLocaleString('uk-UA')} слів`
         : '⚠️ Файл words.txt не знайдено';
     } else {
-      badge.textContent = '✍️ Вільний режим (із захистом від набору літер)';
+      badge.textContent = '✍️ Вільний режим';
     }
   }
 
@@ -1384,7 +1384,7 @@
     document.getElementById('lobbyRoomCode').textContent = code;
 
     const inviteUrl = getInviteUrl(code);
-    const tgText = encodeURIComponent(`Привіт! Зіграймо у «СловоПуш — мурський бій на двох» 🐱\nКод кімнати: ${code}`);
+    const tgText = encodeURIComponent(`Привіт! Зіграймо у «ПушноСлов — мурський бій на двох» 🐱\nКод кімнати: ${code}`);
     document.getElementById('btnShareTg').href = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${tgText}`;
 
     syncRoomNow();
