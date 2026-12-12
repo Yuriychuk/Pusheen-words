@@ -182,6 +182,42 @@
       transform: translateX(-50%) scale(1);
     }
 
+    /* 2-second "Your Turn" Overlay */
+    .your-turn-splash {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    .your-turn-splash.active {
+      display: flex;
+      animation: splashFade 2s ease-in-out forwards;
+    }
+
+    .your-turn-card {
+      background: linear-gradient(135deg, #C8F7DC 0%, #FFF1A8 100%);
+      border: 4px solid var(--pusheen-dark);
+      border-radius: 26px;
+      padding: 18px 28px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #0E4F31;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    @keyframes splashFade {
+      0% { opacity: 0; transform: scale(0.82); }
+      20% { opacity: 1; transform: scale(1.04); }
+      30% { opacity: 1; transform: scale(1); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
     .screen { display: none; }
     .screen.active { display: block; animation: fadeIn 0.25s ease; }
 
@@ -557,6 +593,12 @@
       animation: pulse 0.8s infinite;
     }
 
+    .timer-pill.paused {
+      background: #FFF1A8;
+      color: #7A5C00;
+      border-color: #7A5C00;
+    }
+
     .timer-track {
       position: absolute;
       bottom: 0;
@@ -575,6 +617,7 @@
 
     .timer-fill.warn { background: #F5A623; }
     .timer-fill.danger { background: #E05A6D; }
+    .timer-fill.paused { background: #E5C749; }
 
     .last-event-bar {
       text-align: center;
@@ -943,6 +986,11 @@
   </style>
 </head>
 <body>
+
+<!-- 2-Second Splash Overlay on Turn Switch -->
+<div class="your-turn-splash" id="yourTurnSplash">
+  <div class="your-turn-card">🎯 ТВІЙ ХІД!</div>
+</div>
 
 <div class="app">
   <!-- Floating Reaction Toast -->
@@ -1408,6 +1456,31 @@
     });
   }
 
+  // Плавний звук позіхання (ковзання частоти вгору-вниз)
+  function playYawnSound() {
+    if (!soundEnabled) return;
+    unlockAudio();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.linearRampToValueAtTime(480, now + 0.28);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.95);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.22);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 1.0);
+  }
+
   function playGameSound(eventType) {
     if (!soundEnabled) return;
     switch (eventType) {
@@ -1427,6 +1500,19 @@
         playToneSequence([
           [440.00, 0.06, 'sine', 0.12, 0.02],
           [554.37, 0.09, 'sine', 0.14, 0]
+        ]);
+        break;
+      case 'yawn':
+        playYawnSound();
+        break;
+      case 'tick':
+        playToneSequence([
+          [660.00, 0.07, 'sine', 0.16, 0]
+        ]);
+        break;
+      case 'tickUrgent':
+        playToneSequence([
+          [987.77, 0.16, 'triangle', 0.26, 0]
         ]);
         break;
       case 'win':
@@ -1486,6 +1572,7 @@
   // =========================================================================
   const DB_URL = "https://pusheen-words-default-rtdb.europe-west1.firebasedatabase.app";
   const TURN_LIMIT_SEC = 30;
+  const TURN_INTRO_MS = 2000;
   const SERIES_TARGET = 3;
 
   const UKR_ALPHABET = [
@@ -1508,7 +1595,16 @@
   let resetGuardUntil = 0;
   let lastHandledReactionTs = 0;
   let reactionHideTimer = null;
+  let splashHideTimer = null;
   let timeoutClaimedForStartedAt = 0;
+  let lastResetStampSeen = 0;
+
+  // Трекінг звуків таймера для поточного ходу
+  let timerSoundTracker = {
+    startedAt: 0,
+    yawnPlayed: false,
+    lastBeepSec: null
+  };
 
   let prevTracker = {
     roomId: null,
@@ -1591,6 +1687,17 @@
     reactionHideTimer = setTimeout(() => {
       el.classList.remove('visible');
     }, 3500);
+  }
+
+  function triggerYourTurnSplash() {
+    const el = document.getElementById('yourTurnSplash');
+    el.classList.remove('active');
+    void el.offsetWidth;
+    el.classList.add('active');
+    if (splashHideTimer) clearTimeout(splashHideTimer);
+    splashHideTimer = setTimeout(() => {
+      el.classList.remove('active');
+    }, 2050);
   }
 
   function generateRoomCode() {
@@ -1717,12 +1824,16 @@
 
     try {
       const code = generateRoomCode();
+      const now = Date.now();
       await fbRequest(`rooms/${code}`, 'PUT', {
-        createdAt: Date.now(),
+        createdAt: now,
+        lastResetStamp: now,
         status: 'setup',
         ruleMode: 'kids',
         turn: 'p1',
-        turnStartedAt: Date.now(),
+        turnStartedAt: now + TURN_INTRO_MS,
+        blitzPaused: false,
+        blitzRemainingSec: TURN_LIMIT_SEC,
         winner: null,
         winReason: '',
         scoredRound: false,
@@ -1817,6 +1928,7 @@
     localStorage.setItem('pusheen_last_room', code);
     prevTracker = { roomId: null, status: null, turn: null, p1GuessesCount: 0, p2GuessesCount: 0 };
     lastHandledReactionTs = Date.now();
+    lastResetStampSeen = 0;
     setCatMood('normal', false, 0);
 
     window.history.replaceState({}, '', `${window.location.pathname}?room=${code}`);
@@ -1830,40 +1942,96 @@
     document.getElementById('btnShareTg').href = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${tgText}`;
 
     syncRoomNow();
-    pollTimer = setInterval(syncRoomNow, 1100);
-    turnTickTimer = setInterval(updateTurnTimerUI, 250);
+    pollTimer = setInterval(syncRoomNow, 1000);
+    turnTickTimer = setInterval(updateTurnTimerUI, 200);
   }
 
   // =========================================================================
-  // ТАЙМЕР НА ХІД (30 СЕКУНД + ПОЗІХАННЯ КОТИКА ПІСЛЯ 20 СЕКУНДИ)
+  // РОЗРАХУНОК ЗАЛИШКУ ЧАСУ ТА ЗВУКИ ТАЙМЕРА (20 с позіхання, 5..1 с піки)
   // =========================================================================
+  function getRemainingTurnSeconds(data) {
+    if (!data) return TURN_LIMIT_SEC;
+    if (data.blitzPaused) {
+      return typeof data.blitzRemainingSec === 'number' ? data.blitzRemainingSec : TURN_LIMIT_SEC;
+    }
+    const startedAt = data.turnStartedAt || Date.now();
+    // Якщо ще триває 2-секундна затримка анімації «Твій хід»
+    if (Date.now() < startedAt) {
+      return TURN_LIMIT_SEC;
+    }
+    const elapsedSec = (Date.now() - startedAt) / 1000;
+    return Math.max(0, TURN_LIMIT_SEC - elapsedSec);
+  }
+
   async function updateTurnTimerUI() {
     if (!latestRoomData || latestRoomData.status !== 'playing' || !currentRoomId) return;
-
-    const startedAt = latestRoomData.turnStartedAt || Date.now();
-    const elapsedSec = Math.max(0, (Date.now() - startedAt) / 1000);
-    const remaining = Math.max(0, TURN_LIMIT_SEC - elapsedSec);
-    const ceilSec = Math.ceil(remaining);
-    const pct = Math.max(0, Math.min(100, (remaining / TURN_LIMIT_SEC) * 100));
 
     const badge = document.getElementById('turnTimerBadge');
     const fill = document.getElementById('turnTimerFill');
 
+    // 1. Якщо натиснуто «Вгадати слово цілком» — таймер на паузі
+    if (latestRoomData.blitzPaused) {
+      const rem = getRemainingTurnSeconds(latestRoomData);
+      const pct = Math.max(0, Math.min(100, (rem / TURN_LIMIT_SEC) * 100));
+      badge.textContent = `⏸️ Пауза (${Math.ceil(rem)} с)`;
+      badge.className = 'timer-pill paused';
+      fill.style.width = `${pct}%`;
+      fill.className = 'timer-fill paused';
+      return;
+    }
+
+    const startedAt = latestRoomData.turnStartedAt || Date.now();
+
+    // 2. Якщо триває 2-секундна затримка перед початком ходу
+    if (Date.now() < startedAt) {
+      badge.textContent = '⏳ Готуйся...';
+      badge.className = 'timer-pill';
+      fill.style.width = '100%';
+      fill.className = 'timer-fill';
+      return;
+    }
+
+    // Ініціалізуємо трекер звуків для нового ходу
+    if (timerSoundTracker.startedAt !== startedAt) {
+      timerSoundTracker = {
+        startedAt: startedAt,
+        yawnPlayed: false,
+        lastBeepSec: null
+      };
+    }
+
+    const remaining = getRemainingTurnSeconds(latestRoomData);
+    const ceilSec = Math.ceil(remaining);
+    const pct = Math.max(0, Math.min(100, (remaining / TURN_LIMIT_SEC) * 100));
+
     badge.textContent = `${ceilSec} с`;
     fill.style.width = `${pct}%`;
 
-    if (ceilSec <= 10) {
-      badge.classList.add('warning');
-      fill.className = 'timer-fill danger';
-      // Котик починає позіхати, якщо хід триває понад 20 секунд
-      if (currentCatMood !== 'yawn') {
-        setCatMood('yawn', false, 0);
+    // На 20-й секунді (лишилося 10 с) котик позіхає зі звуком
+    if (ceilSec <= 10 && ceilSec > 0 && !timerSoundTracker.yawnPlayed) {
+      timerSoundTracker.yawnPlayed = true;
+      setCatMood('yawn', false, 0);
+      playGameSound('yawn');
+    }
+
+    // Останні 5 секунд — «піки» раз на секунду, останній тривожніший
+    if (ceilSec <= 5 && ceilSec >= 1 && timerSoundTracker.lastBeepSec !== ceilSec) {
+      timerSoundTracker.lastBeepSec = ceilSec;
+      if (ceilSec === 1) {
+        playGameSound('tickUrgent');
+      } else {
+        playGameSound('tick');
       }
-    } else if (ceilSec <= 18) {
-      badge.classList.remove('warning');
+    }
+
+    if (ceilSec <= 5) {
+      badge.className = 'timer-pill warning';
+      fill.className = 'timer-fill danger';
+    } else if (ceilSec <= 10) {
+      badge.className = 'timer-pill warning';
       fill.className = 'timer-fill warn';
     } else {
-      badge.classList.remove('warning');
+      badge.className = 'timer-pill';
       fill.className = 'timer-fill';
       if (currentCatMood === 'yawn') {
         setCatMood('normal', false, 0);
@@ -1881,7 +2049,8 @@
       try {
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           turn: nextTurnRole,
-          turnStartedAt: Date.now(),
+          turnStartedAt: Date.now() + TURN_INTRO_MS,
+          blitzPaused: false,
           lastEvent: `⏰ Час вийшов (${timedOutName}) — перехід ходу!`
         });
         playGameSound('miss');
@@ -2030,7 +2199,8 @@
       if (p1Valid && p2Valid && d.status === 'setup') {
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'playing',
-          turnStartedAt: Date.now(),
+          turnStartedAt: Date.now() + TURN_INTRO_MS,
+          blitzPaused: false,
           winner: null,
           winReason: '',
           scoredRound: false,
@@ -2097,6 +2267,9 @@
         p1GuessesCount: p1G,
         p2GuessesCount: p2G
       };
+      if (data.status === 'playing' && data.turn === myRole) {
+        triggerYourTurnSplash();
+      }
       return false;
     }
 
@@ -2124,6 +2297,14 @@
       }
     }
 
+    // Якщо хід щойно перейшов до мене або бій щойно стартував на мій хід
+    const becamePlayingOnMyTurn = prevTracker.status === 'setup' && data.status === 'playing' && data.turn === myRole;
+    const switchedToMyTurn = data.status === 'playing' && prevTracker.turn !== data.turn && data.turn === myRole;
+
+    if (becamePlayingOnMyTurn || switchedToMyTurn) {
+      triggerYourTurnSplash();
+    }
+
     if (prevTracker.turn !== data.turn && data.status === 'playing') {
       turnChanged = true;
       if (currentCatMood === 'yawn') setCatMood('normal', false, 0);
@@ -2141,6 +2322,15 @@
   }
 
   function renderRoomState(data) {
+    // Гарантоване очищення полів введення при кожному новому раунді
+    if (data.lastResetStamp && data.lastResetStamp !== lastResetStampSeen) {
+      lastResetStampSeen = data.lastResetStamp;
+      if (!data[myRole]?.ready) {
+        document.getElementById('secretWordInput').value = '';
+        document.getElementById('secretClueInput').value = '';
+      }
+    }
+
     const turnChanged = checkAndPlaySoundEvents(data);
     updateDictBadge();
 
@@ -2166,7 +2356,8 @@
     if (data.status === 'setup' && me.ready && meHasWord && opp && opp.ready && oppHasWord && myRole === 'p1') {
       fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
         status: 'playing',
-        turnStartedAt: Date.now(),
+        turnStartedAt: Date.now() + TURN_INTRO_MS,
+        blitzPaused: false,
         winner: null,
         winReason: '',
         scoredRound: false,
@@ -2180,6 +2371,8 @@
       if (brokenPlayingState && myRole === 'p1' && !isBusy) {
         fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'setup',
+          lastResetStamp: Date.now(),
+          blitzPaused: false,
           winner: null,
           winReason: '',
           scoredRound: false,
@@ -2281,7 +2474,7 @@
       winnerBanner.style.display = 'none';
       turnBanner.style.display = 'block';
       guessWholeWrap.style.display = 'block';
-      btnBlitz.disabled = !isMyTurn;
+      btnBlitz.disabled = !isMyTurn || Boolean(data.blitzPaused);
       eventBar.textContent = data.lastEvent || '';
 
       if (isMyTurn) {
@@ -2289,7 +2482,9 @@
         turnText.textContent = '🎯 ТВІЙ ХІД! Натискай на літеру';
       } else {
         turnBanner.className = 'turn-banner opp-turn' + (turnChanged ? ' flash' : '');
-        turnText.textContent = `⏳ ХІД СУПЕРНИКА (${opp ? opp.name : '...'})`;
+        turnText.textContent = data.blitzPaused
+          ? `⚡ ${opp ? opp.name : 'Суперник'} вводить слово цілком...`
+          : `⏳ ХІД СУПЕРНИКА (${opp ? opp.name : '...'})`;
       }
       updateTurnTimerUI();
     }
@@ -2386,7 +2581,7 @@
         btn.classList.add(isHit ? 'used-hit' : 'used-miss');
         btn.disabled = true;
       } else {
-        btn.disabled = !isMyTurn;
+        btn.disabled = !isMyTurn || Boolean(data.blitzPaused);
         btn.addEventListener('click', () => makeGuess(letter));
       }
 
@@ -2397,7 +2592,7 @@
   async function makeGuess(letter) {
     unlockAudio();
     if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing' || isBusy) return;
-    if (latestRoomData.turn !== myRole) return;
+    if (latestRoomData.turn !== myRole || latestRoomData.blitzPaused) return;
 
     const oppRole = myRole === 'p1' ? 'p2' : 'p1';
     const meName = latestRoomData[myRole]?.name || 'Гравець';
@@ -2425,7 +2620,7 @@
       await fbRequest(`rooms/${currentRoomId}/${myRole}/guesses/${letter}`, 'PUT', true);
 
       const roomPatch = {
-        turnStartedAt: Date.now()
+        blitzPaused: false
       };
 
       if (solved) {
@@ -2439,9 +2634,13 @@
           roomPatch.scoredRound = true;
         }
       } else if (isHit) {
+        // При влучанні даємо гравцю свіжі 30 с без 2-секундної затримки зміни гравця
+        roomPatch.turnStartedAt = Date.now();
         roomPatch.lastEvent = `✅ ${meName} влучив(ла) у літеру «${letter}» — ходить ще раз!`;
       } else {
+        // При промаху хід переходить супернику з 2-секундною анімацією «Твій хід»
         roomPatch.turn = oppRole;
+        roomPatch.turnStartedAt = Date.now() + TURN_INTRO_MS;
         roomPatch.lastEvent = `❌ Літери «${letter}» немає — перехід ходу!`;
       }
 
@@ -2461,13 +2660,15 @@
   }
 
   // =========================================================================
-  // ВГАДАТИ СЛОВО ЦІЛКОМ (ПЕРЕМОГА АБО ПОРАЗКА)
+  // ВГАДАТИ СЛОВО ЦІЛКОМ (З ПАУЗОЮ ТАЙМЕРА НА 30 СЕК)
   // =========================================================================
   const wholeGuessModal = document.getElementById('wholeGuessModal');
   const wholeWordInput = document.getElementById('wholeWordInput');
 
-  document.getElementById('btnOpenWholeGuess').addEventListener('click', () => {
-    if (!latestRoomData || latestRoomData.status !== 'playing' || latestRoomData.turn !== myRole) return;
+  document.getElementById('btnOpenWholeGuess').addEventListener('click', async () => {
+    if (!latestRoomData || latestRoomData.status !== 'playing' || latestRoomData.turn !== myRole || isBusy) return;
+
+    const remainingAtPause = getRemainingTurnSeconds(latestRoomData);
     const oppRole = myRole === 'p1' ? 'p2' : 'p1';
     const enemyWord = latestRoomData[oppRole]?.word || '';
     const myGuesses = new Set(getGuessedLetters(latestRoomData[myRole]?.guesses));
@@ -2482,12 +2683,61 @@
     wholeWordInput.value = '';
     wholeGuessModal.classList.add('active');
     setTimeout(() => wholeWordInput.focus(), 60);
+
+    // Ставимо таймер на паузу у Firebase
+    isBusy = true;
+    try {
+      await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
+        blitzPaused: true,
+        blitzRemainingSec: remainingAtPause
+      });
+      latestRoomData.blitzPaused = true;
+      latestRoomData.blitzRemainingSec = remainingAtPause;
+      updateTurnTimerUI();
+    } catch (e) {
+    } finally {
+      isBusy = false;
+    }
   });
 
-  document.getElementById('btnCancelWholeGuess').addEventListener('click', () => {
+  // Кнопка «Назад» у вікні вгадування слова цілком
+  document.getElementById('btnCancelWholeGuess').addEventListener('click', async () => {
     wholeGuessModal.classList.remove('active');
+    if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing') return;
+
+    const rem = typeof latestRoomData.blitzRemainingSec === 'number'
+      ? latestRoomData.blitzRemainingSec
+      : 0;
+
+    isBusy = true;
+    try {
+      if (rem <= 0.2) {
+        // Якщо часу більше не залишилося — одразу передаємо хід супернику
+        const oppRole = myRole === 'p1' ? 'p2' : 'p1';
+        const myName = latestRoomData[myRole]?.name || 'Гравець';
+        await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
+          blitzPaused: false,
+          turn: oppRole,
+          turnStartedAt: Date.now() + TURN_INTRO_MS,
+          lastEvent: `⏰ Час вийшов (${myName}) — перехід ходу!`
+        });
+        playGameSound('miss');
+      } else {
+        // Відновлюємо таймер із залишком секунд, який був до паузи
+        const resumedStartedAt = Date.now() - (TURN_LIMIT_SEC - rem) * 1000;
+        await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
+          blitzPaused: false,
+          turnStartedAt: resumedStartedAt
+        });
+      }
+    } catch (e) {
+    } finally {
+      isBusy = false;
+      syncRoomNow();
+    }
   });
 
+  // Кнопка «Перевірити» у вікні вгадування слова цілком
   document.getElementById('btnSubmitWholeGuess').addEventListener('click', async () => {
     unlockAudio();
     if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing' || isBusy) return;
@@ -2514,6 +2764,7 @@
     try {
       const roomPatch = {
         status: 'finished',
+        blitzPaused: false,
         winner: winnerRole,
         winReason: isCorrect
           ? `⚡ ${meName} ризикнув(ла) і миттєво вгадав(ла) слово «${oppWord}»!`
@@ -2555,18 +2806,24 @@
     if (!currentRoomId || !latestRoomData || isBusy) return;
     isBusy = true;
     resetGuardUntil = Date.now() + 2500;
+
+    // Одразу очищаємо поля введення у поточного гравця
     document.getElementById('secretWordInput').value = '';
     document.getElementById('secretClueInput').value = '';
-    const nextStarter = latestRoomData.winner === 'p1' ? 'p2' : 'p1';
 
+    const nextStarter = latestRoomData.winner === 'p1' ? 'p2' : 'p1';
     const p1Score = latestRoomData.p1?.score || 0;
     const p2Score = latestRoomData.p2?.score || 0;
     const isSeriesEnd = (p1Score >= SERIES_TARGET) || (p2Score >= SERIES_TARGET);
+    const resetStamp = Date.now();
+    lastResetStampSeen = resetStamp;
 
     const atomicResetPatch = {
       status: 'setup',
+      lastResetStamp: resetStamp,
       turn: nextStarter,
-      turnStartedAt: Date.now(),
+      turnStartedAt: resetStamp + TURN_INTRO_MS,
+      blitzPaused: false,
       winner: null,
       winReason: '',
       scoredRound: false,
@@ -2599,6 +2856,8 @@
       setCatMood('normal', false, 0);
 
       latestRoomData.status = 'setup';
+      latestRoomData.lastResetStamp = resetStamp;
+      latestRoomData.blitzPaused = false;
       latestRoomData.winner = null;
       latestRoomData.winReason = '';
       latestRoomData.scoredRound = false;
@@ -2660,7 +2919,6 @@
     if (!targetCode) return;
     document.getElementById('roomCodeInput').value = targetCode;
 
-    // Якщо відкрито посилання з ?room=XXXX або є збережена остання кімната — одразу входимо
     await joinRoomByCode(targetCode, !urlRoom);
   })();
 </script>
