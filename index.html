@@ -39,28 +39,39 @@
 
     body {
       margin: 0;
-      padding: 12px 10px 24px;
+      padding: 6px;
       font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-cream);
       background-image: radial-gradient(var(--bg-dots) 2px, transparent 2px);
-      background-size: 24px 24px;
+      background-size: 22px 22px;
       color: var(--pusheen-dark);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
     }
 
     .app {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
+      min-height: calc(100dvh - 12px);
       background: var(--card-bg);
-      border: 4px solid var(--pusheen-dark);
-      border-radius: 28px;
-      box-shadow: 0 8px 0 rgba(92, 82, 75, 0.16);
-      padding: 16px 14px 20px;
+      border: 3.5px solid var(--pusheen-dark);
+      border-radius: 24px;
+      box-shadow: 0 6px 0 rgba(92, 82, 75, 0.16);
+      padding: 10px 10px 12px;
       position: relative;
-      overflow: hidden;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-height: 820px) {
+      .app {
+        min-height: auto;
+        padding: 14px 14px 16px;
+      }
     }
 
     .header {
@@ -68,20 +79,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 3px dashed #EFE5DC;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2.5px dashed #EFE5DC;
+      flex-shrink: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .pusheen-mini {
-      width: 56px;
-      height: 46px;
+      width: 46px;
+      height: 38px;
       flex-shrink: 0;
       transition: transform 0.25s ease;
     }
@@ -98,15 +110,15 @@
 
     .title-box h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 900;
-      line-height: 1.1;
+      line-height: 1.05;
       color: var(--pusheen-dark);
     }
 
     .title-box p {
-      margin: 2px 0 0;
-      font-size: 11px;
+      margin: 1px 0 0;
+      font-size: 10px;
       font-weight: 700;
       color: #8C7F76;
     }
@@ -119,11 +131,11 @@
 
     .sound-btn {
       background: #FFF9EB;
-      border: 2.5px solid var(--pusheen-dark);
-      border-radius: 12px;
-      width: 36px;
-      height: 36px;
-      font-size: 17px;
+      border: 2px solid var(--pusheen-dark);
+      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,18 +151,19 @@
 
     .room-pill {
       background: #FFF0F3;
-      border: 2.5px solid var(--pusheen-pink-dark);
-      border-radius: 12px;
-      padding: 3px 8px;
+      border: 2px solid var(--pusheen-pink-dark);
+      border-radius: 10px;
+      padding: 2px 7px;
       text-align: center;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       color: var(--pusheen-dark);
+      line-height: 1.1;
     }
 
     .room-pill span {
       display: block;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 1px;
       color: #D4536E;
@@ -159,14 +172,14 @@
     /* Reaction Popup Banner */
     .reaction-toast {
       position: absolute;
-      top: 66px;
+      top: 54px;
       left: 50%;
       transform: translateX(-50%) scale(0.8);
       background: #FFF9EB;
       border: 3px solid var(--pusheen-dark);
       border-radius: 99px;
-      padding: 6px 16px;
-      font-size: 14px;
+      padding: 5px 14px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--pusheen-dark);
       box-shadow: 0 5px 15px rgba(92, 82, 75, 0.25);
@@ -221,6 +234,13 @@
     .screen { display: none; }
     .screen.active { display: block; animation: fadeIn 0.25s ease; }
 
+    #screenGame.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -230,22 +250,22 @@
       display: block;
       font-size: 13px;
       font-weight: 800;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       color: var(--pusheen-dark);
     }
 
     .input-box {
       width: 100%;
-      padding: 12px 14px;
-      border: 3px solid var(--pusheen-dark);
-      border-radius: 16px;
+      padding: 10px 12px;
+      border: 2.5px solid var(--pusheen-dark);
+      border-radius: 14px;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--pusheen-dark);
       background: #FFFDFB;
       outline: none;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       user-select: text;
     }
 
@@ -256,25 +276,25 @@
 
     .btn {
       width: 100%;
-      padding: 13px 16px;
-      border: 3px solid var(--pusheen-dark);
-      border-radius: 18px;
+      padding: 11px 14px;
+      border: 2.5px solid var(--pusheen-dark);
+      border-radius: 16px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 0 var(--pusheen-dark);
+      gap: 6px;
+      box-shadow: 0 3px 0 var(--pusheen-dark);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
       color: var(--pusheen-dark);
       background: #FFF;
     }
 
     .btn:active {
-      transform: translateY(3px);
+      transform: translateY(2px);
       box-shadow: 0 1px 0 var(--pusheen-dark);
     }
 
@@ -297,19 +317,19 @@
     }
 
     .btn-sm {
-      padding: 7px 11px;
-      font-size: 12px;
-      border-radius: 12px;
-      border-width: 2.5px;
-      box-shadow: 0 3px 0 var(--pusheen-dark);
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 10px;
+      border-width: 2px;
+      box-shadow: 0 2px 0 var(--pusheen-dark);
       width: auto;
     }
 
     .divider {
       text-align: center;
-      margin: 16px 0;
+      margin: 14px 0;
       position: relative;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #9C8E84;
     }
@@ -318,7 +338,7 @@
       content: "";
       position: absolute;
       top: 50%;
-      width: 34%;
+      width: 32%;
       height: 2px;
       background: #EFE5DC;
     }
@@ -340,35 +360,35 @@
     .join-row .btn {
       width: auto;
       white-space: nowrap;
-      padding: 0 18px;
+      padding: 0 16px;
     }
 
     .info-card {
       background: #FAF4EE;
-      border: 2.5px solid #E3D5C8;
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border: 2px solid #E3D5C8;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
       text-align: center;
     }
 
     .code-big {
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 900;
       letter-spacing: 5px;
       color: #D4536E;
       background: #FFF;
-      border: 3px dashed var(--pusheen-pink-dark);
-      border-radius: 16px;
-      padding: 8px 16px;
+      border: 2.5px dashed var(--pusheen-pink-dark);
+      border-radius: 14px;
+      padding: 6px 14px;
       display: inline-block;
-      margin: 6px 0 10px;
+      margin: 4px 0 8px;
     }
 
     .share-actions {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .share-actions > * { flex: 1; }
@@ -380,15 +400,15 @@
       background: #FFF;
       border: 2px solid #E3D5C8;
       border-radius: 99px;
-      padding: 5px 12px;
-      font-size: 13px;
+      padding: 4px 10px;
+      font-size: 12px;
       font-weight: 800;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .dot-pulse {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #4CC38A;
       animation: pulse 1.2s infinite;
@@ -402,39 +422,39 @@
     /* Dictionary Rules Box */
     .dict-box {
       background: #F4F9FF;
-      border: 2.5px solid var(--cons-border);
-      border-radius: 16px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      border: 2px solid var(--cons-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
     }
 
     .dict-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--cons-text);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .dict-status {
-      font-size: 11px;
+      font-size: 10px;
       background: #FFF;
       border: 1.5px solid var(--cons-border);
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 99px;
     }
 
     .rule-toggle {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .rule-opt {
       flex: 1;
-      padding: 7px 4px;
-      border-radius: 11px;
+      padding: 6px 4px;
+      border-radius: 10px;
       border: 2px solid var(--pusheen-dark);
       background: #FFF;
       font-family: inherit;
@@ -443,7 +463,7 @@
       color: var(--pusheen-dark);
       cursor: pointer;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .rule-opt.active {
@@ -455,7 +475,7 @@
     .word-input-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .word-input-row .input-box {
@@ -463,39 +483,39 @@
     }
 
     .btn-dice {
-      width: 50px;
+      width: 46px;
       flex-shrink: 0;
       padding: 0;
-      font-size: 20px;
+      font-size: 18px;
       background: var(--vowel-bg);
     }
 
     .clue-input-box {
-      padding: 9px 12px;
-      font-size: 14px;
-      border-width: 2.5px;
-      margin-bottom: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-width: 2px;
+      margin-bottom: 10px;
       background: #FFFDF7;
     }
 
-    /* Series Scoreboard (Best of 3 wins) */
+    /* Series Scoreboard (Compact) */
     .scoreboard {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: #FFF9EB;
-      border: 2.5px solid #E5C749;
-      border-radius: 16px;
-      padding: 7px 10px;
-      margin-bottom: 10px;
-      font-size: 12px;
+      border: 2px solid #E5C749;
+      border-radius: 14px;
+      padding: 4px 9px;
+      margin-bottom: 6px;
+      font-size: 11px;
       font-weight: 900;
     }
 
     .score-team {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       max-width: 36%;
     }
 
@@ -512,37 +532,38 @@
     }
 
     .stars-row {
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 1px;
+      line-height: 1;
     }
 
     .score-center {
       background: #FFF;
       border: 2px solid var(--pusheen-dark);
-      border-radius: 12px;
-      padding: 3px 9px;
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 12px;
       font-weight: 900;
       color: var(--pusheen-dark);
       text-align: center;
-      line-height: 1.15;
+      line-height: 1.1;
     }
 
     .score-center small {
       display: block;
-      font-size: 9px;
+      font-size: 8px;
       color: #8C7F76;
     }
 
-    /* Turn Banner & Timer */
+    /* Turn Banner & Timer (Compact) */
     .turn-banner {
-      border-radius: 16px;
-      padding: 9px 12px 11px;
+      border-radius: 13px;
+      padding: 6px 10px 8px;
       text-align: center;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
-      margin-bottom: 10px;
-      border: 3px solid var(--pusheen-dark);
+      margin-bottom: 4px;
+      border: 2.5px solid var(--pusheen-dark);
       transition: background 0.2s ease, transform 0.2s ease;
       position: relative;
       overflow: hidden;
@@ -551,7 +572,7 @@
     .turn-banner.my-turn {
       background: #C8F7DC;
       color: #0E4F31;
-      box-shadow: 0 3px 0 #4CC38A;
+      box-shadow: 0 2px 0 #4CC38A;
     }
 
     .turn-banner.opp-turn {
@@ -565,7 +586,7 @@
 
     @keyframes turnFlash {
       0% { transform: scale(0.95); }
-      50% { transform: scale(1.04); }
+      50% { transform: scale(1.03); }
       100% { transform: scale(1); }
     }
 
@@ -573,17 +594,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .timer-pill {
       background: rgba(255, 255, 255, 0.85);
       border: 1.5px solid var(--pusheen-dark);
       border-radius: 99px;
-      padding: 1px 8px;
-      font-size: 12px;
+      padding: 0 7px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--pusheen-dark);
+      white-space: nowrap;
     }
 
     .timer-pill.warning {
@@ -604,7 +626,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 5px;
+      height: 4px;
       background: rgba(92, 82, 75, 0.14);
     }
 
@@ -621,18 +643,22 @@
 
     .last-event-bar {
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      margin: -4px 0 10px;
-      min-height: 18px;
+      margin: 0 0 6px;
+      min-height: 15px;
       color: #7A6E65;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
+    /* Boards (Compact) */
     .board-section {
-      border: 2.5px solid #E3D5C8;
-      border-radius: 20px;
-      padding: 10px 10px 12px;
-      margin-bottom: 10px;
+      border: 2px solid #E3D5C8;
+      border-radius: 16px;
+      padding: 7px 8px 8px;
+      margin-bottom: 6px;
       background: #FFFDFB;
     }
 
@@ -643,55 +669,56 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 12px;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
       font-weight: 800;
       color: #7A6E65;
     }
 
-    .board-header strong { font-size: 13px; color: var(--pusheen-dark); }
+    .board-header strong { font-size: 12px; color: var(--pusheen-dark); }
 
     .clue-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #FFF9EB;
-      border: 2px dashed #E5C749;
-      border-radius: 10px;
-      padding: 3px 10px;
-      font-size: 12px;
+      border: 1.5px dashed #E5C749;
+      border-radius: 8px;
+      padding: 1px 8px;
+      font-size: 11px;
       font-weight: 900;
       color: #7A5C00;
-      margin: 0 auto 8px;
+      margin: 0 auto 5px;
     }
 
     .word-slots {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
-      min-height: 44px;
+      gap: 4px;
+      min-height: 36px;
     }
 
     .slot {
-      width: 34px;
-      height: 42px;
-      border-radius: 11px;
-      border: 2.5px solid var(--pusheen-dark);
+      width: 30px;
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid var(--pusheen-dark);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 900;
       background: #FFFFFF;
-      box-shadow: 0 3px 0 rgba(92, 82, 75, 0.2);
+      box-shadow: 0 2px 0 rgba(92, 82, 75, 0.2);
     }
 
-    .slot.hidden { background: #DCEEFF; border-color: #5A9BD4; color: #5A9BD4; font-size: 18px; }
+    .slot.hidden { background: #DCEEFF; border-color: #5A9BD4; color: #5A9BD4; font-size: 16px; }
     .slot.revealed { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-text); animation: pop 0.25s ease; }
     .slot.my-unhit { background: #FFFFFF; color: var(--pusheen-dark); }
     .slot.my-hit { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-text); }
-    .slot.special-char { width: 24px; background: #F4EFEA; border-color: #C7B9AE; color: var(--pusheen-dark); }
+    .slot.special-char { width: 20px; background: #F4EFEA; border-color: #C7B9AE; color: var(--pusheen-dark); }
 
     @keyframes pop {
       0% { transform: scale(0.75); }
@@ -699,29 +726,27 @@
       100% { transform: scale(1); }
     }
 
-    .guess-whole-wrap {
-      margin-top: 10px;
-      text-align: center;
-    }
-
+    /* Compact Blitz Button inside Enemy Board Header */
     .btn-blitz {
       background: linear-gradient(135deg, #FFF1A8 0%, #FFE082 100%);
-      border: 2.5px solid var(--pusheen-dark);
-      border-radius: 12px;
-      padding: 6px 14px;
+      border: 2px solid var(--pusheen-dark);
+      border-radius: 9px;
+      padding: 3px 8px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       color: #5C4300;
       cursor: pointer;
-      box-shadow: 0 2.5px 0 var(--pusheen-dark);
+      box-shadow: 0 2px 0 var(--pusheen-dark);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-blitz:active {
-      transform: translateY(2px);
+      transform: translateY(1px);
       box-shadow: none;
     }
 
@@ -729,100 +754,98 @@
       opacity: 0.45;
       cursor: not-allowed;
       transform: none;
-      box-shadow: 0 2px 0 var(--pusheen-dark);
+      box-shadow: 0 1.5px 0 var(--pusheen-dark);
     }
 
     .misses-line {
-      margin-top: 8px;
-      padding-top: 6px;
+      margin-top: 6px;
+      padding-top: 4px;
       border-top: 1.5px dashed #EBD5DA;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #8C7F76;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .miss-chip {
       background: var(--miss-bg);
       border: 1.5px solid var(--miss-border);
       color: var(--miss-text);
-      border-radius: 7px;
-      padding: 1px 6px;
-      font-size: 12px;
+      border-radius: 6px;
+      padding: 0 5px;
+      font-size: 11px;
       font-weight: 900;
       text-decoration: line-through;
     }
 
-    /* Quick Reactions Bar */
+    /* Compact Emoji-Only Reactions Bar */
     .reactions-bar {
       display: flex;
       justify-content: space-between;
       gap: 5px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .react-btn {
       flex: 1;
       background: #FAF4EE;
-      border: 2px solid #D9C9BA;
-      border-radius: 12px;
-      padding: 5px 2px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--pusheen-dark);
+      border: 1.5px solid #D9C9BA;
+      border-radius: 10px;
+      padding: 3px 0;
+      font-size: 17px;
+      line-height: 1.2;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      line-height: 1.15;
+      justify-content: center;
       transition: transform 0.08s ease;
     }
 
-    .react-btn span {
-      font-size: 16px;
-      margin-bottom: 1px;
-    }
-
     .react-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9);
       background: var(--pusheen-pink);
     }
 
+    /* Legend hidden on short mobile screens to prevent scrolling */
     .legend {
-      display: flex;
+      display: none;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 8px;
-      font-size: 11px;
+      margin-bottom: 6px;
+      font-size: 10px;
       font-weight: 800;
     }
 
-    .legend-item { display: flex; align-items: center; gap: 5px; }
-    .legend-dot { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid var(--pusheen-dark); }
+    @media (min-height: 760px) {
+      .legend { display: flex; }
+    }
 
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--pusheen-dark); }
+
+    /* Compact 9-Column Alphabet Grid (4 rows instead of 5) */
     .alphabet-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
     }
 
     .letter-btn {
-      aspect-ratio: 1 / 1.06;
-      border-radius: 12px;
-      border: 2.5px solid var(--pusheen-dark);
+      height: clamp(32px, 5.2dvh, 44px);
+      border-radius: 10px;
+      border: 2px solid var(--pusheen-dark);
       font-family: inherit;
-      font-size: 18px;
+      font-size: clamp(14px, 4vw, 17px);
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      box-shadow: 0 3px 0 rgba(92, 82, 75, 0.25);
+      box-shadow: 0 2px 0 rgba(92, 82, 75, 0.25);
       padding: 0;
     }
 
@@ -831,7 +854,6 @@
     .letter-btn:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
     .letter-btn:disabled { cursor: default; }
 
-    /* Вгадана літера: тьмяніша і закреслена зеленим */
     .letter-btn.used-hit {
       background: #E2F7EB !important;
       border-color: #9ED9B9 !important;
@@ -844,13 +866,12 @@
       content: "";
       position: absolute;
       width: 78%;
-      height: 3px;
+      height: 2.5px;
       background: #38A872;
       border-radius: 2px;
       transform: rotate(-32deg);
     }
 
-    /* Промах: тьмяна і закреслена червоним */
     .letter-btn.used-miss {
       background: #EFECE9 !important;
       border-color: #C9C1BA !important;
@@ -863,7 +884,7 @@
       content: "";
       position: absolute;
       width: 78%;
-      height: 3px;
+      height: 2.5px;
       background: #E05A6D;
       border-radius: 2px;
       transform: rotate(-32deg);
@@ -873,45 +894,45 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 12px;
+      margin-top: 8px;
       gap: 8px;
     }
 
     .winner-card {
       background: linear-gradient(135deg, #FFF1A8 0%, #FFD6E0 100%);
-      border: 3px solid var(--pusheen-dark);
-      border-radius: 20px;
-      padding: 14px;
+      border: 2.5px solid var(--pusheen-dark);
+      border-radius: 18px;
+      padding: 10px 12px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       animation: pop 0.35s ease;
     }
 
     .winner-card.series-champ {
       background: linear-gradient(135deg, #FFE270 0%, #FFB7C5 50%, #C8F7DC 100%);
-      box-shadow: 0 5px 0 var(--pusheen-dark);
+      box-shadow: 0 4px 0 var(--pusheen-dark);
     }
 
     .winner-card.lost {
       background: linear-gradient(135deg, #E8EEF5 0%, #F5E6EA 100%);
     }
 
-    .winner-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 900; }
+    .winner-card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
     .winner-reason {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #6B5D54;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     .winner-words-summary {
       background: rgba(255, 255, 255, 0.78);
-      border: 2px solid rgba(92, 82, 75, 0.25);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin: 8px 0 10px;
-      font-size: 13px;
+      border: 1.5px solid rgba(92, 82, 75, 0.25);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin: 6px 0 8px;
+      font-size: 12px;
       font-weight: 800;
-      line-height: 1.45;
+      line-height: 1.35;
     }
 
     .modal-backdrop {
@@ -930,16 +951,16 @@
       background: #FFF;
       border: 4px solid var(--pusheen-dark);
       border-radius: 24px;
-      padding: 20px 16px;
+      padding: 18px 14px;
       max-width: 340px;
       width: 100%;
       text-align: center;
       box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
     }
 
-    .modal-box h3 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
-    .modal-box p { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #7A6E65; line-height: 1.4; }
-    .modal-btns { display: flex; gap: 10px; }
+    .modal-box h3 { margin: 0 0 8px; font-size: 17px; font-weight: 900; }
+    .modal-box p { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: #7A6E65; line-height: 1.35; }
+    .modal-btns { display: flex; gap: 8px; }
 
     .risk-badge {
       display: inline-block;
@@ -950,19 +971,19 @@
       font-weight: 900;
       padding: 3px 10px;
       border-radius: 99px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       background: var(--pusheen-dark);
       color: #FFF;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 99px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       transition: transform 0.25s ease;
       z-index: 200;
@@ -974,11 +995,11 @@
       color: #C93B4E;
       background: #FFF0F2;
       border: 2px solid #F28B9E;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
       font-weight: 800;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-align: center;
       display: none;
     }
@@ -1000,7 +1021,6 @@
     <div class="brand">
       <!-- Dynamic Pusheen Mascot with Moods -->
       <svg class="pusheen-mini" id="pusheenMascot" viewBox="0 0 120 106" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Crown (Visible on Win / Series Champion) -->
         <g id="catCrown" style="display:none;">
           <path d="M43 22L47 8L59 17L71 8L75 22H43Z" fill="#FFD43B" stroke="#5C524B" stroke-width="3.5" stroke-linejoin="round"/>
           <circle cx="47" cy="6" r="2.5" fill="#FF6B8B"/>
@@ -1008,17 +1028,12 @@
           <circle cx="71" cy="6" r="2.5" fill="#6FB3EB"/>
         </g>
 
-        <!-- Body -->
         <path d="M22 86C14 86 10 76 13 62C16 48 22 35 27 32L31 20L43 30C50 28 68 28 75 30L87 20L91 32C97 36 104 50 106 65C108 79 101 86 90 86H22Z" fill="#B6ADA5" stroke="#5C524B" stroke-width="4.5" stroke-linejoin="round"/>
-        <!-- Stripes -->
         <path d="M53 29V38M60 28V39M67 29V38" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
         <path d="M96 53H104M98 63H106" stroke="#7A7069" stroke-width="4" stroke-linecap="round"/>
-        <!-- Cheeks -->
         <ellipse cx="35" cy="59" rx="5.5" ry="3.2" fill="#FFB7C5"/>
         <ellipse cx="83" cy="59" rx="5.5" ry="3.2" fill="#FFB7C5"/>
-        <!-- Whiskers -->
         <path d="M16 52L26 54M15 60L25 60M102 52L92 54M103 60L93 60" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
-        <!-- Paws -->
         <path d="M40 85C40 79 48 79 48 85M70 85C70 79 78 79 78 85" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
 
         <!-- MOOD 1: NORMAL -->
@@ -1028,7 +1043,7 @@
           <path d="M53 55C53 58 56 59 59 56C62 59 65 58 65 55" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
 
-        <!-- MOOD 2: HAPPY (Hit / Win) -->
+        <!-- MOOD 2: HAPPY -->
         <g id="faceHappy" style="display:none;">
           <path d="M39 54C41 49 47 49 49 54" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M69 54C71 49 77 49 79 54" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
@@ -1036,7 +1051,7 @@
           <path d="M55 58C55 63 63 63 63 58" fill="#FF8FA3" stroke="#5C524B" stroke-width="2.5"/>
         </g>
 
-        <!-- MOOD 3: YAWN (Thinking > 20s) -->
+        <!-- MOOD 3: YAWN -->
         <g id="faceYawn" style="display:none;">
           <path d="M39 53H48" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
           <path d="M70 53H79" stroke="#5C524B" stroke-width="3.5" stroke-linecap="round"/>
@@ -1044,7 +1059,7 @@
           <text x="86" y="34" fill="#7A6E65" font-size="13" font-weight="900">zZ</text>
         </g>
 
-        <!-- MOOD 4: SAD (Miss / Lose) -->
+        <!-- MOOD 4: SAD -->
         <g id="faceSad" style="display:none;">
           <path d="M40 50L48 55M48 50L40 55" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
           <path d="M70 50L78 55M78 50L70 55" stroke="#5C524B" stroke-width="3" stroke-linecap="round"/>
@@ -1102,9 +1117,9 @@
     </div>
 
     <div class="info-card">
-      <div style="font-size:13px; font-weight:800;">Код вашої кімнати:</div>
+      <div style="font-size:12px; font-weight:800;">Код вашої кімнати:</div>
       <div class="code-big" id="lobbyRoomCode">----</div>
-      <div style="font-size:12px; font-weight:700; color:#7A6E65;">
+      <div style="font-size:11px; font-weight:700; color:#7A6E65;">
         Надішли посилання в Telegram, щоб грати разом:
       </div>
       <div class="share-actions">
@@ -1158,7 +1173,7 @@
         </button>
       </div>
 
-      <label class="field-label" for="secretClueInput" style="font-size:12px; color:#7A6E65;">
+      <label class="field-label" for="secretClueInput" style="font-size:11px; color:#7A6E65;">
         💡 Підказка-асоціація (1 слово або смайлик, не обов'язково):
       </label>
       <input
@@ -1176,12 +1191,12 @@
     </div>
 
     <div class="info-card" id="waitingWordBlock" style="display:none; background:#F0FFF6; border-color:#8CE0B3;">
-      <div style="font-size:15px; font-weight:900; color:#115E3B; margin-bottom:4px;">
+      <div style="font-size:14px; font-weight:900; color:#115E3B; margin-bottom:4px;">
         ✅ Твоє слово збережено!
       </div>
-      <div style="font-size:20px; font-weight:900; letter-spacing:3px; margin:6px 0;" id="myLockedWordPreview"></div>
+      <div style="font-size:19px; font-weight:900; letter-spacing:3px; margin:4px 0;" id="myLockedWordPreview"></div>
       <div style="font-size:12px; font-weight:800; color:#7A5C00; margin-bottom:6px;" id="myLockedCluePreview"></div>
-      <div style="font-size:13px; font-weight:700; color:#4A7C63; margin-bottom:10px;" id="waitingOpponentWordText">
+      <div style="font-size:12px; font-weight:700; color:#4A7C63; margin-bottom:8px;" id="waitingOpponentWordText">
         Чекаємо, поки суперник загадає своє слово...
       </div>
       <button class="btn btn-yellow btn-sm" id="btnCancelLockedWord" type="button">
@@ -1189,103 +1204,104 @@
       </button>
     </div>
 
-    <div style="margin-top:12px; text-align:center;">
+    <div style="margin-top:8px; text-align:center;">
       <button class="btn btn-sm" id="btnLeaveRoomSetup" type="button">🚪 Вийти з кімнати</button>
     </div>
   </div>
 
   <!-- SCREEN 3: BATTLE GAMEPLAY -->
   <div class="screen" id="screenGame">
-    <div class="scoreboard">
-      <div class="score-team">
-        <span class="score-name">🐱 <span class="sb-p1-name">Гравець 1</span></span>
-        <span class="stars-row sb-p1-stars">☆☆☆</span>
+    <div>
+      <div class="scoreboard">
+        <div class="score-team">
+          <span class="score-name">🐱 <span class="sb-p1-name">Гравець 1</span></span>
+          <span class="stars-row sb-p1-stars">☆☆☆</span>
+        </div>
+        <div class="score-center">
+          <span><span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></span>
+          <small>до 3 перемог</small>
+        </div>
+        <div class="score-team right">
+          <span class="score-name"><span class="sb-p2-name">Гравець 2</span> 🐾</span>
+          <span class="stars-row sb-p2-stars">☆☆☆</span>
+        </div>
       </div>
-      <div class="score-center">
-        <span><span class="sb-p1-score">0</span> : <span class="sb-p2-score">0</span></span>
-        <small>до 3 перемог</small>
+
+      <div class="winner-card" id="winnerBanner" style="display:none;">
+        <h2 id="winnerTitle">🎉 Перемога!</h2>
+        <div class="winner-reason" id="winnerReason"></div>
+        <div class="winner-words-summary" id="winnerWordsSummary"></div>
+        <button class="btn btn-pink" id="btnPlayAgainWin" type="button">🔄 Новий раунд</button>
       </div>
-      <div class="score-team right">
-        <span class="score-name"><span class="sb-p2-name">Гравець 2</span> 🐾</span>
-        <span class="stars-row sb-p2-stars">☆☆☆</span>
+
+      <div class="turn-banner my-turn" id="turnBanner">
+        <div class="turn-top-line">
+          <span id="turnText">🎯 ТВІЙ ХІД! Натискай на літеру</span>
+          <span class="timer-pill" id="turnTimerBadge">30 с</span>
+        </div>
+        <div class="timer-track">
+          <div class="timer-fill" id="turnTimerFill"></div>
+        </div>
+      </div>
+      <div class="last-event-bar" id="lastEventBar"></div>
+
+      <div class="board-section enemy-board">
+        <div class="board-header">
+          <span>🎯 <strong id="enemyNameLabel">Суперник</strong> (<span id="enemyProgressLabel">0/0</span>)</span>
+          <button class="btn-blitz" id="btnOpenWholeGuess" type="button">
+            ⚡ Слово цілком
+          </button>
+        </div>
+        <div style="text-align:center;">
+          <div class="clue-pill" id="enemyCluePill" style="display:none;">💡 Підказка: <span id="enemyClueText"></span></div>
+        </div>
+        <div class="word-slots" id="enemyWordSlots"></div>
+      </div>
+
+      <div class="board-section my-board">
+        <div class="board-header">
+          <span>🛡️ Твоє (<strong id="myNameLabel">Ти</strong>)</span>
+          <span id="myDamageLabel">0 / 0</span>
+        </div>
+        <div class="word-slots" id="myWordSlots"></div>
+        <div class="misses-line">
+          <span>Промахи:</span>
+          <span id="enemyMissesList">—</span>
+        </div>
       </div>
     </div>
 
-    <div class="winner-card" id="winnerBanner" style="display:none;">
-      <h2 id="winnerTitle">🎉 Перемога!</h2>
-      <div class="winner-reason" id="winnerReason"></div>
-      <div class="winner-words-summary" id="winnerWordsSummary"></div>
-      <button class="btn btn-pink" id="btnPlayAgainWin" type="button">🔄 Новий раунд</button>
-    </div>
+    <div>
+      <!-- Compact Emoji-Only Quick Reactions Bar -->
+      <div class="reactions-bar">
+        <button type="button" class="react-btn" data-react="😸 Няв!" title="Няв!">😸</button>
+        <button type="button" class="react-btn" data-react="🔥 Ого!" title="Ого!">🔥</button>
+        <button type="button" class="react-btn" data-react="🤔 Думаю..." title="Думаю">🤔</button>
+        <button type="button" class="react-btn" data-react="😈 Хитро!" title="Хитро!">😈</button>
+        <button type="button" class="react-btn" data-react="🙈 Ой!" title="Ой!">🙈</button>
+      </div>
 
-    <div class="turn-banner my-turn" id="turnBanner">
-      <div class="turn-top-line">
-        <span id="turnText">🎯 ТВІЙ ХІД! Натискай на літеру</span>
-        <span class="timer-pill" id="turnTimerBadge">30 с</span>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:var(--vowel-bg); border-color:var(--vowel-border);"></span>
+          <span>Голосні</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:var(--cons-bg); border-color:var(--cons-border);"></span>
+          <span>Приголосні</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#E2F7EB; border-color:#9ED9B9;"></span>
+          <span>Відгадано</span>
+        </div>
       </div>
-      <div class="timer-track">
-        <div class="timer-fill" id="turnTimerFill"></div>
-      </div>
-    </div>
-    <div class="last-event-bar" id="lastEventBar"></div>
 
-    <div class="board-section enemy-board">
-      <div class="board-header">
-        <span>🎯 Слово суперника (<strong id="enemyNameLabel">Суперник</strong>)</span>
-        <span id="enemyProgressLabel">0 / 0</span>
-      </div>
-      <div style="text-align:center;">
-        <div class="clue-pill" id="enemyCluePill" style="display:none;">💡 Підказка: <span id="enemyClueText"></span></div>
-      </div>
-      <div class="word-slots" id="enemyWordSlots"></div>
-      <div class="guess-whole-wrap" id="guessWholeWrap">
-        <button class="btn-blitz" id="btnOpenWholeGuess" type="button">
-          ⚡ Вгадати слово цілком
-        </button>
-      </div>
-    </div>
+      <div class="alphabet-grid" id="alphabetGrid"></div>
 
-    <div class="board-section my-board">
-      <div class="board-header">
-        <span>🛡️ Твоє слово (<strong id="myNameLabel">Ти</strong>)</span>
-        <span id="myDamageLabel">Розгадано: 0 / 0</span>
+      <div class="game-footer">
+        <button class="btn btn-sm" id="btnLeaveRoomGame" type="button">🚪 Вийти</button>
+        <button class="btn btn-yellow btn-sm" id="btnResetRound" type="button">🔄 Новий раунд</button>
       </div>
-      <div class="word-slots" id="myWordSlots"></div>
-      <div class="misses-line">
-        <span>Промахи суперника:</span>
-        <span id="enemyMissesList">—</span>
-      </div>
-    </div>
-
-    <!-- Quick Reactions Bar -->
-    <div class="reactions-bar">
-      <button type="button" class="react-btn" data-react="😸 Няв!"><span>😸</span>Няв!</button>
-      <button type="button" class="react-btn" data-react="🔥 Ого!"><span>🔥</span>Ого!</button>
-      <button type="button" class="react-btn" data-react="🤔 Думаю..."><span>🤔</span>Думаю</button>
-      <button type="button" class="react-btn" data-react="😈 Хитро!"><span>😈</span>Хитро!</button>
-      <button type="button" class="react-btn" data-react="🙈 Ой!"><span>🙈</span>Ой!</button>
-    </div>
-
-    <div class="legend">
-      <div class="legend-item">
-        <span class="legend-dot" style="background:var(--vowel-bg); border-color:var(--vowel-border);"></span>
-        <span>Голосні</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-dot" style="background:var(--cons-bg); border-color:var(--cons-border);"></span>
-        <span>Приголосні</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-dot" style="background:#E2F7EB; border-color:#9ED9B9;"></span>
-        <span>Відгадано</span>
-      </div>
-    </div>
-
-    <div class="alphabet-grid" id="alphabetGrid"></div>
-
-    <div class="game-footer">
-      <button class="btn btn-sm" id="btnLeaveRoomGame" type="button">🚪 Вийти</button>
-      <button class="btn btn-yellow btn-sm" id="btnResetRound" type="button">🔄 Новий раунд</button>
     </div>
   </div>
 </div>
@@ -1456,7 +1472,6 @@
     });
   }
 
-  // Плавний звук позіхання (ковзання частоти вгору-вниз)
   function playYawnSound() {
     if (!soundEnabled) return;
     unlockAudio();
@@ -1568,7 +1583,7 @@
   }
 
   // =========================================================================
-  // ЛОГІКА ГРИ, ТАЙМЕРА ТА FIREBASE REST API
+  // ЛОГІКА ГРИ, СИНХРОНІЗАЦІЯ ЧАСУ З FIREBASE ТА REST API
   // =========================================================================
   const DB_URL = "https://pusheen-words-default-rtdb.europe-west1.firebasedatabase.app";
   const TURN_LIMIT_SEC = 30;
@@ -1576,13 +1591,19 @@
   const SERIES_TARGET = 3;
 
   const UKR_ALPHABET = [
-    'А','Б','В','Г','Ґ','Д','Е',
-    'Є','Ж','З','И','І','Ї','Й',
-    'К','Л','М','Н','О','П','Р',
-    'С','Т','У','Ф','Х','Ц','Ч',
-    'Ш','Щ','Ь','Ю','Я'
+    'А','Б','В','Г','Ґ','Д','Е','Є','Ж',
+    'З','И','І','Ї','Й','К','Л','М','Н',
+    'О','П','Р','С','Т','У','Ф','Х','Ц',
+    'Ч','Ш','Щ','Ь','Ю','Я'
   ];
   const VOWELS = new Set(['А','Е','Є','И','І','Ї','О','У','Ю','Я']);
+
+  let serverOffsetMs = 0;
+  let serverClockSynced = false;
+
+  function serverNow() {
+    return Date.now() + serverOffsetMs;
+  }
 
   let pollTimer = null;
   let turnTickTimer = null;
@@ -1599,7 +1620,6 @@
   let timeoutClaimedForStartedAt = 0;
   let lastResetStampSeen = 0;
 
-  // Трекінг звуків таймера для поточного ходу
   let timerSoundTracker = {
     startedAt: 0,
     yawnPlayed: false,
@@ -1654,6 +1674,20 @@
       }
       throw err;
     }
+  }
+
+  // Калібрування годинника пристрою відносно сервера Firebase
+  async function syncServerClock() {
+    try {
+      const t0 = Date.now();
+      const serverTs = await fbRequest(`clockSync/${playerId}`, 'PUT', { '.sv': 'timestamp' });
+      const t1 = Date.now();
+      if (typeof serverTs === 'number' && serverTs > 1700000000000) {
+        const midpoint = Math.round((t0 + t1) / 2);
+        serverOffsetMs = serverTs - midpoint;
+        serverClockSynced = true;
+      }
+    } catch (e) {}
   }
 
   function showScreen(screenId) {
@@ -1773,7 +1807,6 @@
     return '⭐'.repeat(s) + '☆'.repeat(SERIES_TARGET - s);
   }
 
-  // Перемикачі режимів словника
   async function setRoomRuleMode(mode) {
     if (!currentRoomId) return;
     showError('');
@@ -1785,7 +1818,6 @@
   document.getElementById('btnRuleFull').addEventListener('click', () => setRoomRuleMode('full'));
   document.getElementById('btnRuleAny').addEventListener('click', () => setRoomRuleMode('any'));
 
-  // Кнопка випадкового слова 🎲
   document.getElementById('btnRandomWord').addEventListener('click', () => {
     showError('');
     const mode = (latestRoomData && latestRoomData.ruleMode) || 'kids';
@@ -1810,7 +1842,6 @@
     showToast(`Обрано слово з ${randomWord.length} літер 🎲`);
   });
 
-  // Створення кімнати
   document.getElementById('btnCreateRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1823,8 +1854,9 @@
     btn.textContent = '⏳ Створюємо кімнату...';
 
     try {
+      if (!serverClockSynced) await syncServerClock();
       const code = generateRoomCode();
-      const now = Date.now();
+      const now = serverNow();
       await fbRequest(`rooms/${code}`, 'PUT', {
         createdAt: now,
         lastResetStamp: now,
@@ -1848,7 +1880,7 @@
           score: 0
         }
       });
-      connectToRoom(code, 'p1');
+      await connectToRoom(code, 'p1');
     } catch (e) {
       showError('Помилка: ' + e.message);
     } finally {
@@ -1857,7 +1889,6 @@
     }
   });
 
-  // Вхід у кімнату
   document.getElementById('btnJoinRoom').addEventListener('click', async () => {
     unlockAudio();
     showError('');
@@ -1882,6 +1913,7 @@
     }
 
     try {
+      if (!serverClockSynced) await syncServerClock();
       const data = await fbRequest(`rooms/${code}`, 'GET');
       if (!data) {
         if (!isAuto) showError('Кімнату з кодом ' + code + ' не знайдено');
@@ -1891,10 +1923,10 @@
 
       if (data.p1 && data.p1.id === playerId) {
         if (inputName) await fbRequest(`rooms/${code}/p1/name`, 'PUT', inputName);
-        connectToRoom(code, 'p1');
+        await connectToRoom(code, 'p1');
       } else if (data.p2 && data.p2.id === playerId) {
         if (inputName) await fbRequest(`rooms/${code}/p2/name`, 'PUT', inputName);
-        connectToRoom(code, 'p2');
+        await connectToRoom(code, 'p2');
       } else if (!data.p2) {
         await fbRequest(`rooms/${code}/p2`, 'PUT', {
           id: playerId,
@@ -1905,7 +1937,7 @@
           guesses: {},
           score: 0
         });
-        connectToRoom(code, 'p2');
+        await connectToRoom(code, 'p2');
       } else if (!isAuto) {
         showError('У цій кімнаті вже грають двоє гравців!');
       }
@@ -1919,15 +1951,17 @@
     }
   }
 
-  function connectToRoom(code, role) {
+  async function connectToRoom(code, role) {
     if (pollTimer) clearInterval(pollTimer);
     if (turnTickTimer) clearInterval(turnTickTimer);
+
+    await syncServerClock();
 
     currentRoomId = code;
     myRole = role;
     localStorage.setItem('pusheen_last_room', code);
     prevTracker = { roomId: null, status: null, turn: null, p1GuessesCount: 0, p2GuessesCount: 0 };
-    lastHandledReactionTs = Date.now();
+    lastHandledReactionTs = serverNow();
     lastResetStampSeen = 0;
     setCatMood('normal', false, 0);
 
@@ -1947,19 +1981,19 @@
   }
 
   // =========================================================================
-  // РОЗРАХУНОК ЗАЛИШКУ ЧАСУ ТА ЗВУКИ ТАЙМЕРА (20 с позіхання, 5..1 с піки)
+  // РОЗРАХУНОК ЗАЛИШКУ ЧАСУ ЗА СЕРВЕРНИМ ГОДИННИКОМ FIREBASE
   // =========================================================================
   function getRemainingTurnSeconds(data) {
     if (!data) return TURN_LIMIT_SEC;
     if (data.blitzPaused) {
       return typeof data.blitzRemainingSec === 'number' ? data.blitzRemainingSec : TURN_LIMIT_SEC;
     }
-    const startedAt = data.turnStartedAt || Date.now();
-    // Якщо ще триває 2-секундна затримка анімації «Твій хід»
-    if (Date.now() < startedAt) {
+    const now = serverNow();
+    const startedAt = data.turnStartedAt || now;
+    if (now < startedAt) {
       return TURN_LIMIT_SEC;
     }
-    const elapsedSec = (Date.now() - startedAt) / 1000;
+    const elapsedSec = (now - startedAt) / 1000;
     return Math.max(0, TURN_LIMIT_SEC - elapsedSec);
   }
 
@@ -1969,21 +2003,20 @@
     const badge = document.getElementById('turnTimerBadge');
     const fill = document.getElementById('turnTimerFill');
 
-    // 1. Якщо натиснуто «Вгадати слово цілком» — таймер на паузі
     if (latestRoomData.blitzPaused) {
       const rem = getRemainingTurnSeconds(latestRoomData);
       const pct = Math.max(0, Math.min(100, (rem / TURN_LIMIT_SEC) * 100));
-      badge.textContent = `⏸️ Пауза (${Math.ceil(rem)} с)`;
+      badge.textContent = `⏸️ ${Math.ceil(rem)} с`;
       badge.className = 'timer-pill paused';
       fill.style.width = `${pct}%`;
       fill.className = 'timer-fill paused';
       return;
     }
 
-    const startedAt = latestRoomData.turnStartedAt || Date.now();
+    const now = serverNow();
+    const startedAt = latestRoomData.turnStartedAt || now;
 
-    // 2. Якщо триває 2-секундна затримка перед початком ходу
-    if (Date.now() < startedAt) {
+    if (now < startedAt) {
       badge.textContent = '⏳ Готуйся...';
       badge.className = 'timer-pill';
       fill.style.width = '100%';
@@ -1991,7 +2024,6 @@
       return;
     }
 
-    // Ініціалізуємо трекер звуків для нового ходу
     if (timerSoundTracker.startedAt !== startedAt) {
       timerSoundTracker = {
         startedAt: startedAt,
@@ -2000,21 +2032,20 @@
       };
     }
 
-    const remaining = getRemainingTurnSeconds(latestRoomData);
+    const elapsedSec = (now - startedAt) / 1000;
+    const remaining = Math.max(0, TURN_LIMIT_SEC - elapsedSec);
     const ceilSec = Math.ceil(remaining);
     const pct = Math.max(0, Math.min(100, (remaining / TURN_LIMIT_SEC) * 100));
 
     badge.textContent = `${ceilSec} с`;
     fill.style.width = `${pct}%`;
 
-    // На 20-й секунді (лишилося 10 с) котик позіхає зі звуком
     if (ceilSec <= 10 && ceilSec > 0 && !timerSoundTracker.yawnPlayed) {
       timerSoundTracker.yawnPlayed = true;
       setCatMood('yawn', false, 0);
       playGameSound('yawn');
     }
 
-    // Останні 5 секунд — «піки» раз на секунду, останній тривожніший
     if (ceilSec <= 5 && ceilSec >= 1 && timerSoundTracker.lastBeepSec !== ceilSec) {
       timerSoundTracker.lastBeepSec = ceilSec;
       if (ceilSec === 1) {
@@ -2038,10 +2069,13 @@
       }
     }
 
-    // Після 30-ї секунди хід автоматично переходить супернику
-    if (remaining <= 0 && !isBusy && timeoutClaimedForStartedAt !== startedAt) {
+    const activeTurnRole = latestRoomData.turn || 'p1';
+    const shouldTriggerTimeout = activeTurnRole === myRole
+      ? remaining <= 0
+      : elapsedSec >= TURN_LIMIT_SEC + 1.5;
+
+    if (shouldTriggerTimeout && !isBusy && timeoutClaimedForStartedAt !== startedAt) {
       timeoutClaimedForStartedAt = startedAt;
-      const activeTurnRole = latestRoomData.turn || 'p1';
       const nextTurnRole = activeTurnRole === 'p1' ? 'p2' : 'p1';
       const timedOutName = latestRoomData[activeTurnRole]?.name || 'Гравець';
 
@@ -2049,7 +2083,7 @@
       try {
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           turn: nextTurnRole,
-          turnStartedAt: Date.now() + TURN_INTRO_MS,
+          turnStartedAt: serverNow() + TURN_INTRO_MS,
           blitzPaused: false,
           lastEvent: `⏰ Час вийшов (${timedOutName}) — перехід ходу!`
         });
@@ -2082,7 +2116,7 @@
           from: myRole,
           name: myName,
           text: text,
-          ts: Date.now()
+          ts: serverNow()
         });
       } catch (e) {}
     });
@@ -2199,7 +2233,7 @@
       if (p1Valid && p2Valid && d.status === 'setup') {
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'playing',
-          turnStartedAt: Date.now() + TURN_INTRO_MS,
+          turnStartedAt: serverNow() + TURN_INTRO_MS,
           blitzPaused: false,
           winner: null,
           winReason: '',
@@ -2247,7 +2281,6 @@
   });
 
   function checkAndPlaySoundEvents(data) {
-    // Перевірка нових реакцій від суперника
     if (data.reaction && data.reaction.ts && data.reaction.ts > lastHandledReactionTs) {
       lastHandledReactionTs = data.reaction.ts;
       if (data.reaction.from !== myRole) {
@@ -2297,7 +2330,6 @@
       }
     }
 
-    // Якщо хід щойно перейшов до мене або бій щойно стартував на мій хід
     const becamePlayingOnMyTurn = prevTracker.status === 'setup' && data.status === 'playing' && data.turn === myRole;
     const switchedToMyTurn = data.status === 'playing' && prevTracker.turn !== data.turn && data.turn === myRole;
 
@@ -2322,7 +2354,6 @@
   }
 
   function renderRoomState(data) {
-    // Гарантоване очищення полів введення при кожному новому раунді
     if (data.lastResetStamp && data.lastResetStamp !== lastResetStampSeen) {
       lastResetStampSeen = data.lastResetStamp;
       if (!data[myRole]?.ready) {
@@ -2356,7 +2387,7 @@
     if (data.status === 'setup' && me.ready && meHasWord && opp && opp.ready && oppHasWord && myRole === 'p1') {
       fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
         status: 'playing',
-        turnStartedAt: Date.now() + TURN_INTRO_MS,
+        turnStartedAt: serverNow() + TURN_INTRO_MS,
         blitzPaused: false,
         winner: null,
         winReason: '',
@@ -2371,7 +2402,7 @@
       if (brokenPlayingState && myRole === 'p1' && !isBusy) {
         fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           status: 'setup',
-          lastResetStamp: Date.now(),
+          lastResetStamp: serverNow(),
           blitzPaused: false,
           winner: null,
           winReason: '',
@@ -2435,14 +2466,13 @@
     const turnText = document.getElementById('turnText');
     const winnerBanner = document.getElementById('winnerBanner');
     const eventBar = document.getElementById('lastEventBar');
-    const guessWholeWrap = document.getElementById('guessWholeWrap');
     const btnBlitz = document.getElementById('btnOpenWholeGuess');
     const btnPlayAgain = document.getElementById('btnPlayAgainWin');
 
     if (data.status === 'finished') {
       document.getElementById('wholeGuessModal').classList.remove('active');
       turnBanner.style.display = 'none';
-      guessWholeWrap.style.display = 'none';
+      btnBlitz.style.display = 'none';
       eventBar.textContent = '';
       winnerBanner.style.display = 'block';
 
@@ -2473,7 +2503,7 @@
     } else {
       winnerBanner.style.display = 'none';
       turnBanner.style.display = 'block';
-      guessWholeWrap.style.display = 'block';
+      btnBlitz.style.display = 'inline-flex';
       btnBlitz.disabled = !isMyTurn || Boolean(data.blitzPaused);
       eventBar.textContent = data.lastEvent || '';
 
@@ -2489,7 +2519,6 @@
       updateTurnTimerUI();
     }
 
-    // Блок слова суперника + підказка
     document.getElementById('enemyNameLabel').textContent = opp ? opp.name : 'Суперник';
     const cluePill = document.getElementById('enemyCluePill');
     if (enemyClue) {
@@ -2526,9 +2555,8 @@
       }
       enemySlotsEl.appendChild(slot);
     }
-    document.getElementById('enemyProgressLabel').textContent = `${enemyRevealedLetters} / ${enemyTotalLetters}`;
+    document.getElementById('enemyProgressLabel').textContent = `${enemyRevealedLetters}/${enemyTotalLetters}`;
 
-    // Блок твого слова
     document.getElementById('myNameLabel').textContent = me.name;
     const mySlotsEl = document.getElementById('myWordSlots');
     mySlotsEl.innerHTML = '';
@@ -2554,7 +2582,7 @@
       }
       mySlotsEl.appendChild(slot);
     }
-    document.getElementById('myDamageLabel').textContent = `Розгадано: ${myHitLetters} / ${myTotalLetters}`;
+    document.getElementById('myDamageLabel').textContent = `${myHitLetters}/${myTotalLetters}`;
 
     const myWordSet = new Set([...myWord]);
     const oppMisses = oppGuesses.filter(letter => !myWordSet.has(letter));
@@ -2563,7 +2591,6 @@
       ? '<span>немає</span>'
       : oppMisses.map(l => `<span class="miss-chip">${l}</span>`).join('');
 
-    // Абетка (вгадані літери тепер теж закреслюються та стають тьмяними)
     const gridEl = document.getElementById('alphabetGrid');
     gridEl.innerHTML = '';
     const enemyWordSet = new Set([...enemyWord]);
@@ -2634,13 +2661,11 @@
           roomPatch.scoredRound = true;
         }
       } else if (isHit) {
-        // При влучанні даємо гравцю свіжі 30 с без 2-секундної затримки зміни гравця
-        roomPatch.turnStartedAt = Date.now();
+        roomPatch.turnStartedAt = serverNow();
         roomPatch.lastEvent = `✅ ${meName} влучив(ла) у літеру «${letter}» — ходить ще раз!`;
       } else {
-        // При промаху хід переходить супернику з 2-секундною анімацією «Твій хід»
         roomPatch.turn = oppRole;
-        roomPatch.turnStartedAt = Date.now() + TURN_INTRO_MS;
+        roomPatch.turnStartedAt = serverNow() + TURN_INTRO_MS;
         roomPatch.lastEvent = `❌ Літери «${letter}» немає — перехід ходу!`;
       }
 
@@ -2684,7 +2709,6 @@
     wholeGuessModal.classList.add('active');
     setTimeout(() => wholeWordInput.focus(), 60);
 
-    // Ставимо таймер на паузу у Firebase
     isBusy = true;
     try {
       await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
@@ -2700,7 +2724,6 @@
     }
   });
 
-  // Кнопка «Назад» у вікні вгадування слова цілком
   document.getElementById('btnCancelWholeGuess').addEventListener('click', async () => {
     wholeGuessModal.classList.remove('active');
     if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing') return;
@@ -2712,19 +2735,17 @@
     isBusy = true;
     try {
       if (rem <= 0.2) {
-        // Якщо часу більше не залишилося — одразу передаємо хід супернику
         const oppRole = myRole === 'p1' ? 'p2' : 'p1';
         const myName = latestRoomData[myRole]?.name || 'Гравець';
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           blitzPaused: false,
           turn: oppRole,
-          turnStartedAt: Date.now() + TURN_INTRO_MS,
+          turnStartedAt: serverNow() + TURN_INTRO_MS,
           lastEvent: `⏰ Час вийшов (${myName}) — перехід ходу!`
         });
         playGameSound('miss');
       } else {
-        // Відновлюємо таймер із залишком секунд, який був до паузи
-        const resumedStartedAt = Date.now() - (TURN_LIMIT_SEC - rem) * 1000;
+        const resumedStartedAt = serverNow() - (TURN_LIMIT_SEC - rem) * 1000;
         await fbRequest(`rooms/${currentRoomId}`, 'PATCH', {
           blitzPaused: false,
           turnStartedAt: resumedStartedAt
@@ -2737,7 +2758,6 @@
     }
   });
 
-  // Кнопка «Перевірити» у вікні вгадування слова цілком
   document.getElementById('btnSubmitWholeGuess').addEventListener('click', async () => {
     unlockAudio();
     if (!currentRoomId || !latestRoomData || latestRoomData.status !== 'playing' || isBusy) return;
@@ -2807,7 +2827,6 @@
     isBusy = true;
     resetGuardUntil = Date.now() + 2500;
 
-    // Одразу очищаємо поля введення у поточного гравця
     document.getElementById('secretWordInput').value = '';
     document.getElementById('secretClueInput').value = '';
 
@@ -2815,7 +2834,7 @@
     const p1Score = latestRoomData.p1?.score || 0;
     const p2Score = latestRoomData.p2?.score || 0;
     const isSeriesEnd = (p1Score >= SERIES_TARGET) || (p2Score >= SERIES_TARGET);
-    const resetStamp = Date.now();
+    const resetStamp = serverNow();
     lastResetStampSeen = resetStamp;
 
     const atomicResetPatch = {
@@ -2909,9 +2928,11 @@
   document.getElementById('btnLeaveRoomGame').addEventListener('click', leaveRoom);
 
   // =========================================================================
-  // АВТОМАТИЧНЕ ПІДКЛЮЧЕННЯ БЕЗ ПОВТОРНОГО ВВЕДЕННЯ ІМЕНІ ТА КОДУ
+  // СТАРТ: СИНХРОНІЗАЦІЯ ЧАСУ ТА АВТОПІДКЛЮЧЕННЯ
   // =========================================================================
-  (async function autoReconnect() {
+  (async function initApp() {
+    await syncServerClock();
+
     const targetCode = urlRoom
       ? urlRoom.toUpperCase().slice(0, 4)
       : (savedLastRoom ? savedLastRoom.toUpperCase().slice(0, 4) : null);
